@@ -58,13 +58,24 @@
           <div class="media-frame">
             <div class="frame-bar">
               <div class="frame-dots"><span></span><span></span><span></span></div>
-              <span class="frame-title">Scenory: the editor</span>
+              <span class="frame-title">From a blank page to a video</span>
             </div>
             <div class="shot-container">
-              <img src="shot1.png" alt="The Scenory editor with a bouncing ball animation" class="feature-shot-img">
+              <video id="demo" class="feature-shot-img" controls muted playsinline preload="metadata" poster="media/demo.jpg"
+                     aria-label="A bouncing ball is drawn frame by frame, played, and exported as a video">
+                <source src="media/demo.mp4" type="video/mp4">
+              </video>
             </div>
           </div>
         </div>
+        <ol class="demo-steps">
+          <li><button type="button" class="demo-step active" data-time="0">Pick a template</button></li>
+          <li><button type="button" class="demo-step" data-time="9.4">Draw frame by frame</button></li>
+          <li><button type="button" class="demo-step" data-time="20.6">Add the details</button></li>
+          <li><button type="button" class="demo-step" data-time="24.1">Press Play</button></li>
+          <li><button type="button" class="demo-step" data-time="30.2">Export</button></li>
+        </ol>
+        <p class="demo-note">Recorded in the real app. The repetitive drawing is sped up.</p>
       </div>
     </section>
 
@@ -75,7 +86,9 @@
         <div class="bento-card">
           <div class="bento-media">
             <span class="card-badge">Draw</span>
-            <img src="card-draw.png" alt="The tools next to the drawing">
+            <video data-clip muted loop playsinline preload="none" poster="media/draw.jpg" aria-label="A house is drawn with the rectangle, line, circle, pencil and eraser">
+              <source src="media/draw.mp4" type="video/mp4">
+            </video>
           </div>
           <div class="bento-info">
             <h3>Only the tools you need</h3>
@@ -86,7 +99,9 @@
         <div class="bento-card">
           <div class="bento-media">
             <span class="card-badge">Guide</span>
-            <img src="card-previous-frame.png" alt="The previous frame showing through in blue">
+            <video data-clip muted loop playsinline preload="none" poster="media/previous-frame.jpg" aria-label="A stick figure is drawn over a faint blue copy of the frame before">
+              <source src="media/previous-frame.mp4" type="video/mp4">
+            </video>
           </div>
           <div class="bento-info">
             <h3>See the frame before</h3>
@@ -97,7 +112,9 @@
         <div class="bento-card">
           <div class="bento-media">
             <span class="card-badge">Play</span>
-            <img src="card-play.png" alt="An animation playing above the timeline">
+            <video data-clip muted loop playsinline preload="none" poster="media/play.jpg" aria-label="A running character plays at 12 and then 24 frames a second">
+              <source src="media/play.mp4" type="video/mp4">
+            </video>
           </div>
           <div class="bento-info">
             <h3>Watch it move</h3>
@@ -108,7 +125,9 @@
         <div class="bento-card">
           <div class="bento-media">
             <span class="card-badge">Share</span>
-            <img src="shot3.png" alt="The export page">
+            <video data-clip muted loop playsinline preload="none" poster="media/share.jpg" aria-label="The export page changes shape for TikTok, WhatsApp and GIF, then saves a video">
+              <source src="media/share.mp4" type="video/mp4">
+            </video>
           </div>
           <div class="bento-info">
             <h3>Export a real video</h3>
@@ -136,10 +155,12 @@
             <div class="media-frame">
               <div class="frame-bar">
                 <div class="frame-dots"><span></span><span></span><span></span></div>
-                <span class="frame-title">Drawing over the previous frame</span>
+                <span class="frame-title">Adding, copying and moving frames</span>
               </div>
               <div class="shot-container">
-                <img src="shot1.png" alt="Drawing frame 9 over a faint copy of frame 8" class="feature-shot-img">
+                <video class="feature-shot-img" data-clip muted loop playsinline preload="none" poster="media/frames.jpg" aria-label="Frames are added, duplicated, dragged into a new order, and undone">
+                  <source src="media/frames.mp4" type="video/mp4">
+                </video>
               </div>
             </div>
           </div>
@@ -159,7 +180,9 @@
                 <span class="frame-title">Playing an animation</span>
               </div>
               <div class="shot-container">
-                <img src="shot2.png" alt="An animation playing in Scenory" class="feature-shot-img">
+                <video class="feature-shot-img" data-clip muted loop playsinline preload="none" poster="media/playback.jpg" aria-label="A flower grows and opens as the animation plays in the editor">
+                  <source src="media/playback.mp4" type="video/mp4">
+                </video>
               </div>
             </div>
           </div>
@@ -179,7 +202,9 @@
                 <span class="frame-title">Exporting a video</span>
               </div>
               <div class="shot-container">
-                <img src="shot3.png" alt="The export page" class="feature-shot-img">
+                <video class="feature-shot-img" data-clip muted loop playsinline preload="none" poster="media/export.jpg" aria-label="The flower is exported as a vertical video for TikTok">
+                  <source src="media/export.mp4" type="video/mp4">
+                </video>
               </div>
             </div>
           </div>
@@ -191,7 +216,7 @@
     <!-- ================= CTA SECTION ================= -->
     <section class="cta-section" id="get">
       <div class="cta-container">
-        <span class="cta-badge">Ready to Start?</span>
+        <img src="scenory-icon.svg" alt="" class="cta-logo" width="88" height="88">
         <h2 class="cta-title">Make your first animation today</h2>
         <p class="cta-subtitle">Scenory is free and needs no account. For now it runs from its source code: install Java 21, then start it with one command.</p>
         <div class="cta-buttons">
@@ -200,6 +225,15 @@
             <small>Free, on GitHub</small>
           </a>
           <a href="https://github.com/otikanelson/Scenory" target="_blank" rel="noopener" class="btn-cta-secondary">View the source</a>
+        </div>
+        <div class="media-frame cta-frame">
+          <div class="frame-bar">
+            <div class="frame-dots"><span></span><span></span><span></span></div>
+            <span class="frame-title">The first thing you see</span>
+          </div>
+          <div class="shot-container">
+            <img src="media/home.jpg" alt="Scenory's home page, with templates and recent projects over a painted sunset" class="feature-shot-img" loading="lazy">
+          </div>
         </div>
       </div>
     </section>

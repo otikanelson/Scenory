@@ -11,6 +11,22 @@ document.addEventListener('DOMContentLoaded', () => {
     { el: document.getElementById('item6'), type: 'media' }
   ];
 
+  const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const play = (video) => video.play().catch(() => { video.controls = true; }); // the browser said no: let people start it
+
+  // The recording in a feature frame starts from the beginning each time its frame arrives.
+  const setShown = (el, shown) => {
+    const video = el.querySelector('video');
+    if (!video || lessMotion || shown === (el.dataset.shown === 'true')) return;
+    el.dataset.shown = shown;
+    if (shown) {
+      video.currentTime = 0;
+      play(video);
+    } else {
+      video.pause();
+    }
+  };
+
   const clamp = (val, min = 0, max = 1) => Math.min(Math.max(val, min), max);
 
   window.addEventListener('scroll', () => {
@@ -27,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const showcaseRect = showcase.getBoundingClientRect();
     const showcaseTotalHeight = showcase.offsetHeight - window.innerHeight;
     const progress = clamp(-showcaseRect.top / showcaseTotalHeight);
+    const onScreen = showcaseRect.top < window.innerHeight && showcaseRect.bottom > 0;
 
     // 6 Equal Brackets across 100% progress (~0.166 each)
     // Fast 3% transition in/out, long 10.6% stationary hold phase (1 full scroll step per item)
@@ -43,6 +60,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const r = ranges[index];
       const el = item.el;
       if (!el) return;
+
+      setShown(el, onScreen && progress >= r.inStart && progress <= r.outEnd);
 
       if (progress < r.inStart || progress > r.outEnd) {
         el.style.opacity = '0';
@@ -91,6 +110,51 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
       }
+    });
+  });
+
+  // ---------------------------------------------------------------- the recordings
+
+  const demo = document.getElementById('demo');
+  const steps = [...document.querySelectorAll('.demo-step')];
+  const clips = [...document.querySelectorAll('video[data-clip]')];
+  if (lessMotion) {
+    clips.forEach((video) => { video.controls = true; });
+  } else {
+    // The clips on the cards only load and play while they are on the screen.
+    const watcher = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (isIntersecting) {
+          play(target);
+        } else {
+          target.pause();
+        }
+      });
+    }, { threshold: 0.35 });
+    clips.filter((video) => !showcase.contains(video)).forEach((video) => watcher.observe(video));
+
+    // The demo starts by itself once, and stays paused if someone pauses it.
+    let pausedByPage = true;
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && pausedByPage && !demo.ended) {
+        pausedByPage = false;
+        play(demo);
+      } else if (!entry.isIntersecting && !demo.paused) {
+        pausedByPage = true;
+        demo.pause();
+      }
+    }, { threshold: 0.5 }).observe(demo);
+  }
+
+  demo.addEventListener('timeupdate', () => {
+    const current = steps.filter((step) => demo.currentTime >= Number(step.dataset.time) - 0.05).pop() || steps[0];
+    steps.forEach((step) => step.classList.toggle('active', step === current));
+  });
+
+  steps.forEach((step) => {
+    step.addEventListener('click', () => {
+      demo.currentTime = Number(step.dataset.time);
+      play(demo);
     });
   });
 });
