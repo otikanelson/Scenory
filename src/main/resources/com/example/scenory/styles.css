@@ -1,19 +1,8 @@
-/* Base Styles */
-@import "css/base/fonts.css";
+/* Scenory's look. Colours are defined once, in base/global.css. */
 @import "css/base/global.css";
-
-/* Components */
-@import "css/components/buttons.css";
+@import "css/components/controls.css";
 @import "css/components/panels.css";
-@import "css/components/menus.css";
-@import "css/components/thumbnails.css";
-@import "css/components/canvas.css";
 @import "css/components/dialogs.css";
-
-/* Layout */
 @import "css/layout/welcome.css";
-@import "css/components/tools.css";
 @import "css/layout/main-interface.css";
-
-/* MASTER OVERRIDE - Must be last */
-@import "css/override.css";
+@import "css/layout/export-page.css";

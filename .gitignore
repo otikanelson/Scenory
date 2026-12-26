@@ -36,3 +36,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Scenory ###
+# Never commit passwords
+*-local.properties
+.jqwik-database

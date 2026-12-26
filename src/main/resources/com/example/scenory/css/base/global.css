@@ -1,52 +1,70 @@
-/* ===== GLOBAL STYLES ===== */
-/* ===== GLOBAL STYLES ===== */
-/* ===== GLOBAL STYLES ===== */
+/* ===== COLOURS AND TYPE ===== */
 .root {
-    -fx-background-color: #0a0a0a;
-    -fx-font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-    -fx-font-size: 14px;
-    -fx-text-fill: #ffffff;
-}
+    -sc-accent: #ff6b35;
+    -sc-accent-hover: #ff834f;
+    -sc-workspace: #0a0a0a;
+    -sc-window: #121212;
+    -sc-panel: #181818;
+    -sc-raised: #222222;
+    -sc-raised-hover: #2e2e2e;
+    -sc-line: #2c2c2c;
+    -sc-text: #ededed;
+    -sc-text-quiet: #a3a3a3;
 
-/* Hide ALL scrollbars */
-.scroll-pane {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
+    -fx-base: #222222;
+    -fx-accent: -sc-accent;
+    -fx-focus-color: -sc-accent;
+    -fx-faint-focus-color: transparent;
+    -fx-control-inner-background: #1a1a1a;
+    -fx-background-color: -sc-window;
+    -fx-font-family: 'Inter 18pt';
+    -fx-font-size: 13px;
 }
-
-.scroll-pane .viewport {
-    -fx-background-color: transparent;
-}
-
-.scroll-pane .scroll-bar:horizontal {
-    -fx-opacity: 0;
-    -fx-max-height: 0;
-    -fx-pref-height: 0;
-}
-
-.scroll-pane .scroll-bar:vertical {
-    -fx-opacity: 0;
-    -fx-max-width: 0;
-    -fx-pref-width: 0;
-}
-
-.scroll-pane .corner {
-    -fx-background-color: transparent;
-    -fx-opacity: 0;
-}
-
-/* Let components control their own backgrounds */
 
 .label {
-    -fx-text-fill: #ffffff;
-    -fx-font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    -fx-text-fill: -sc-text;
 }
 
-.vbox {
-    -fx-spacing: 8px;
+/* ===== SCROLLING ===== */
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
 }
 
-.hbox {
-    -fx-spacing: 8px;
+.scroll-bar {
+    -fx-background-color: transparent;
 }
 
+.scroll-bar:vertical {
+    -fx-pref-width: 8;
+}
+
+.scroll-bar:horizontal {
+    -fx-pref-height: 8;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: rgba(255, 255, 255, 0.16);
+    -fx-background-insets: 1;
+    -fx-background-radius: 4;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.3);
+}
+
+.scroll-bar .track,
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button,
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-shape: null;
+}
+
+.scroll-pane > .corner {
+    -fx-background-color: transparent;
+}

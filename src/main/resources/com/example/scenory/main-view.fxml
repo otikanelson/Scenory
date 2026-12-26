@@ -3,109 +3,138 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.shape.*?>
 
 <BorderPane fx:id="mainBorderPane"
-            xmlns="http://javafx.com/javafx/17.0.2-ea"
+            xmlns="http://javafx.com/javafx/17"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example.scenory.controller.MainController"
-            styleClass="main-border-pane"
-            stylesheets="@css/layout/main-interface.css">
+            styleClass="main-border-pane">
 
-    <!-- ============ MENU BAR ============ -->
+    <!-- ============ TOP: MENUS AND BRUSH SETTINGS ============ -->
     <top>
         <VBox styleClass="top-container">
             <MenuBar styleClass="app-menu-bar">
                 <Menu text="File">
-                    <MenuItem text="New Project" onAction="#newProject" accelerator="Shortcut+N" />
-                    <MenuItem text="Save Project" onAction="#saveProject" accelerator="Shortcut+S" />
+                    <MenuItem text="New..." onAction="#newProject" accelerator="Shortcut+N" />
+                    <MenuItem text="Open..." onAction="#openProject" accelerator="Shortcut+O" />
                     <SeparatorMenuItem />
+                    <MenuItem text="Save" onAction="#saveProject" accelerator="Shortcut+S" />
+                    <MenuItem text="Save as..." onAction="#saveProjectAs" accelerator="Shortcut+Shift+S" />
+                    <MenuItem text="Export..." onAction="#exportAnimation" accelerator="Shortcut+E" />
+                    <SeparatorMenuItem />
+                    <MenuItem text="Close project" onAction="#closeProject" accelerator="Shortcut+W" />
                     <MenuItem text="Exit" onAction="#exitApplication" />
                 </Menu>
                 <Menu text="Edit">
-                    <MenuItem fx:id="undoMenuItem" text="Undo" onAction="#undo" accelerator="Shortcut+Z" />
-                    <MenuItem fx:id="redoMenuItem" text="Redo" onAction="#redo" accelerator="Shortcut+Y" />
+                    <MenuItem fx:id="undoMenuItem" onAction="#undo" accelerator="Shortcut+Z" />
+                    <MenuItem fx:id="redoMenuItem" onAction="#redo" accelerator="Shortcut+Y" />
+                    <SeparatorMenuItem />
+                    <MenuItem text="Clear frame" onAction="#clearCanvas" />
+                </Menu>
+                <Menu text="Frame">
+                    <MenuItem text="Add frame" onAction="#addFrame" />
+                    <MenuItem text="Duplicate frame" onAction="#duplicateFrame" accelerator="Shortcut+D" />
+                    <MenuItem text="Delete frame" onAction="#deleteFrame" />
+                    <SeparatorMenuItem />
+                    <MenuItem text="Move earlier" onAction="#moveFrameEarlier" accelerator="Shortcut+Left" />
+                    <MenuItem text="Move later" onAction="#moveFrameLater" accelerator="Shortcut+Right" />
+                    <SeparatorMenuItem />
+                    <MenuItem text="Previous frame" onAction="#previousFrame" />
+                    <MenuItem text="Next frame" onAction="#nextFrame" />
+                    <MenuItem text="Play or stop" onAction="#togglePlayback" />
                 </Menu>
                 <Menu text="View">
-                    <MenuItem text="Zoom In" accelerator="Shortcut+Plus" />
-                    <MenuItem text="Zoom Out" accelerator="Shortcut+Minus" />
-                    <MenuItem text="Reset Zoom" accelerator="Shortcut+0" />
+                    <MenuItem text="Zoom in" onAction="#zoomIn" accelerator="Shortcut+EQUALS" />
+                    <MenuItem text="Zoom out" onAction="#zoomOut" accelerator="Shortcut+MINUS" />
+                    <MenuItem text="Actual size" onAction="#actualSize" accelerator="Shortcut+1" />
+                    <MenuItem text="Fit to window" onAction="#fitToWindow" accelerator="Shortcut+0" />
                 </Menu>
                 <Menu text="Help">
-                    <MenuItem text="About" onAction="#showAbout" />
+                    <MenuItem text="Quick guide" onAction="#showGuide" accelerator="F1" />
+                    <MenuItem text="Keyboard shortcuts" onAction="#showShortcuts" />
+                    <MenuItem text="About Scenory" onAction="#showAbout" />
                 </Menu>
             </MenuBar>
 
-            <!-- Contextual Tool Properties Toolbar -->
-            <HBox styleClass="tool-properties-bar" alignment="CENTER_LEFT" spacing="12">
-                <padding><Insets top="4" right="12" bottom="4" left="12" /></padding>
-                
-                <Label text="Brush Properties" styleClass="section-subhead" />
-                <Separator orientation="VERTICAL" />
-                
+            <HBox styleClass="tool-properties-bar" alignment="CENTER_LEFT" spacing="14">
+                <padding><Insets top="6" right="12" bottom="6" left="12" /></padding>
+
                 <HBox spacing="6" alignment="CENTER_LEFT">
-                    <Label text="Size" styleClass="property-label" />
-                    <Slider fx:id="brushSizeSlider" min="1" max="100" value="5" styleClass="compact-slider" prefWidth="100" />
-                    <Label fx:id="brushSizeValue" text="5px" styleClass="property-value" />
+                    <Button fx:id="undoButton" text="Undo" onAction="#undo">
+                        <tooltip><Tooltip text="Take back the last change (Ctrl+Z)" /></tooltip>
+                    </Button>
+                    <Button fx:id="redoButton" text="Redo" onAction="#redo">
+                        <tooltip><Tooltip text="Do it again (Ctrl+Y)" /></tooltip>
+                    </Button>
                 </HBox>
-
                 <Separator orientation="VERTICAL" />
 
-                <HBox spacing="6" alignment="CENTER_LEFT">
+                <Label fx:id="toolName" text="Pencil" styleClass="tool-name" />
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Size" styleClass="property-label" />
+                    <Slider fx:id="brushSizeSlider" min="1" max="100" value="6" prefWidth="130" focusTraversable="false" />
+                    <Label fx:id="brushSizeValue" text="6px" styleClass="property-value" />
+                </HBox>
+                <HBox spacing="8" alignment="CENTER_LEFT">
                     <Label text="Opacity" styleClass="property-label" />
-                    <Slider fx:id="opacitySlider" min="0" max="100" value="100" styleClass="compact-slider" prefWidth="80" />
+                    <Slider fx:id="opacitySlider" min="5" max="100" value="100" prefWidth="100" focusTraversable="false" />
                     <Label fx:id="opacityValue" text="100%" styleClass="property-value" />
                 </HBox>
-
-                <Separator orientation="VERTICAL" />
-
-                <HBox spacing="8" alignment="CENTER_LEFT">
-                    <Label text="Color" styleClass="property-label" />
-                    <ColorPicker styleClass="compact-color-picker" />
+                <HBox fx:id="colorBox" spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Colour" styleClass="property-label" />
+                    <ColorPicker fx:id="colorPicker" />
                 </HBox>
+
+                <Region HBox.hgrow="ALWAYS" />
+                <ToggleButton fx:id="onionSkinToggle" text="Show previous frame" selected="true">
+                    <tooltip><Tooltip text="Draw over a faint blue copy of the frame before (O)" /></tooltip>
+                </ToggleButton>
+                <Button text="Export" styleClass="export-button" onAction="#exportAnimation">
+                    <tooltip><Tooltip text="Save as a video, GIF or pictures (Ctrl+E)" /></tooltip>
+                </Button>
             </HBox>
         </VBox>
     </top>
 
-    <!-- ============ LEFT — Tools Panel ============ -->
+    <!-- ============ LEFT: TOOLS ============ -->
     <left>
-        <!-- Tools panel will be populated programmatically by MainController -->
         <VBox fx:id="toolsPanelContainer" styleClass="tools-sidebar" />
     </left>
 
-    <!-- ============ CENTER — Infinite Scrollable Workspace ============ -->
+    <!-- ============ CENTRE: THE PAPER ============ -->
     <center>
-        <StackPane styleClass="canvas-workspace">
-            <ScrollPane fitToWidth="false" fitToHeight="false" styleClass="canvas-scroll-pane" pannable="true" hbarPolicy="AS_NEEDED" vbarPolicy="AS_NEEDED">
-                <content>
-                    <StackPane styleClass="canvas-container-wrapper" minWidth="920" minHeight="660" maxWidth="920" maxHeight="660">
-                        <padding><Insets top="40" right="40" bottom="40" left="40" /></padding>
-                        <StackPane styleClass="canvas-frame">
-                            <AnchorPane fx:id="canvasContainer" styleClass="drawing-canvas"
-                                        minWidth="840" minHeight="580"
-                                        prefWidth="840" prefHeight="580"
-                                        maxWidth="840" maxHeight="580" />
-                        </StackPane>
-                    </StackPane>
-                </content>
+        <StackPane styleClass="workspace">
+            <ScrollPane fx:id="canvasScrollPane" fitToWidth="true" fitToHeight="true" styleClass="canvas-scroll-pane">
+                <StackPane fx:id="canvasHolder" alignment="CENTER">
+                    <padding><Insets top="20" right="20" bottom="20" left="20" /></padding>
+                </StackPane>
             </ScrollPane>
+            <Label fx:id="paperHint" text="Draw your first frame here" styleClass="paper-hint" mouseTransparent="true" visible="false" />
         </StackPane>
     </center>
 
-    <!-- ============ RIGHT — Scene Panel ============ -->
-    <right>
-        <!-- Scene panel will be populated programmatically by MainController -->
-        <VBox fx:id="scenePanelContainer" styleClass="scene-sidebar" prefWidth="250" />
-    </right>
-
-    <!-- ============ BOTTOM — Timeline & Status Bar ============ -->
+    <!-- ============ BOTTOM: PLAYING, FRAMES AND STATUS ============ -->
     <bottom>
         <VBox>
-            <!-- Timeline Panel -->
-            <HBox fx:id="timelinePanelContainer" styleClass="timeline-container" prefHeight="80" />
-            
-            <!-- Status Bar -->
-            <HBox fx:id="statusPanelContainer" styleClass="status-bar" />
+            <HBox fx:id="timelinePanelContainer" styleClass="timeline-container" alignment="CENTER_LEFT" />
+            <HBox fx:id="statusPanelContainer" styleClass="status-bar" alignment="CENTER_LEFT" spacing="16">
+                <HBox fx:id="messageBox" alignment="CENTER_LEFT" />
+                <Region HBox.hgrow="ALWAYS" />
+                <HBox alignment="CENTER_RIGHT" spacing="2">
+                    <Button text="-" styleClass="zoom-button" onAction="#zoomOut" focusTraversable="false">
+                        <tooltip><Tooltip text="Zoom out" /></tooltip>
+                    </Button>
+                    <Button fx:id="zoomButton" text="100%" styleClass="zoom-button, zoom-value" onAction="#actualSize" focusTraversable="false">
+                        <tooltip><Tooltip text="Show at actual size (Ctrl+1)" /></tooltip>
+                    </Button>
+                    <Button text="+" styleClass="zoom-button" onAction="#zoomIn" focusTraversable="false">
+                        <tooltip><Tooltip text="Zoom in" /></tooltip>
+                    </Button>
+                    <Button text="Fit" styleClass="zoom-button" onAction="#fitToWindow" focusTraversable="false">
+                        <tooltip><Tooltip text="Fit the paper to the window (Ctrl+0)" /></tooltip>
+                    </Button>
+                </HBox>
+            </HBox>
         </VBox>
     </bottom>
 

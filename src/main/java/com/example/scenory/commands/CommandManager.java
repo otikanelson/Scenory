@@ -1,248 +1,117 @@
 package com.example.scenory.commands;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanProperty;
+import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.StringProperty;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 
-import java.util.Stack;
-
-/**
- * Command Manager for Undo/Redo System
- * Manages command execution, undo/redo stacks, and state
- */
+/** The undo and redo history. */
 public class CommandManager {
 
-    // Command stacks
-    private final Stack<DrawingCommand> undoStack = new Stack<>();
-    private final Stack<DrawingCommand> redoStack = new Stack<>();
+    private static final int DEFAULT_MAX_STEPS = 200;
+    private static final long DEFAULT_MAX_BYTES = 96L * 1024 * 1024;
 
-    // Properties for UI binding
+    private final int maxSteps;
+    private final long maxBytes;
+
+    // The newest command is first in both.
+    private final Deque<DrawingCommand> undoStack = new ArrayDeque<>();
+    private final Deque<DrawingCommand> redoStack = new ArrayDeque<>();
+    private long undoBytes;
+
     private final BooleanProperty canUndo = new SimpleBooleanProperty(false);
     private final BooleanProperty canRedo = new SimpleBooleanProperty(false);
     private final StringProperty undoDescription = new SimpleStringProperty("Undo");
     private final StringProperty redoDescription = new SimpleStringProperty("Redo");
 
-    // Configuration
-    private int maxHistorySize = 50; // Limit memory usage
-    private boolean mergeConsecutiveStrokes = true;
-
-    // State tracking
-    private DrawingCommand currentStroke = null; // For merging strokes
-
-    /**
-     * Execute a command and add it to the undo stack
-     */
-    public void executeCommand(DrawingCommand command) {
-        // Try to merge with current stroke if possible
-        if (mergeConsecutiveStrokes && currentStroke != null &&
-                currentStroke.canMergeWith(command)) {
-            currentStroke.mergeWith(command);
-            updateProperties();
-            return;
-        }
-
-        // Execute the command
-        command.execute();
-
-        // Add to undo stack
-        undoStack.push(command);
-
-        // Clear redo stack (new command invalidates redo history)
-        redoStack.clear();
-
-        // Update current stroke for potential merging
-        if (command instanceof StrokeCommand) {
-            currentStroke = command;
-        } else {
-            currentStroke = null;
-        }
-
-        // Limit stack size to prevent memory issues
-        trimUndoStack();
-
-        // Update UI properties
-        updateProperties();
-
-        System.out.println("✅ Executed: " + command.getDescription() +
-                " (Undo stack: " + undoStack.size() + ")");
+    public CommandManager() {
+        this(DEFAULT_MAX_STEPS, DEFAULT_MAX_BYTES);
     }
 
-    /**
-     * Undo the last command
-     */
+    public CommandManager(int maxSteps, long maxBytes) {
+        this.maxSteps = maxSteps;
+        this.maxBytes = maxBytes;
+    }
+
+    /** Runs a command and remembers it. */
+    public void execute(DrawingCommand command) {
+        command.execute();
+        remember(command);
+    }
+
+    /** Remembers something that has already happened, such as a stroke that was drawn live. */
+    public void remember(DrawingCommand command) {
+        undoStack.push(command);
+        undoBytes += command.getSizeInBytes();
+        redoStack.clear();
+
+        // Forget the oldest steps, but always leave at least one to undo.
+        while (undoStack.size() > 1 && (undoStack.size() > maxSteps || undoBytes > maxBytes)) {
+            undoBytes -= undoStack.removeLast().getSizeInBytes();
+        }
+        updateProperties();
+    }
+
     public boolean undo() {
         if (undoStack.isEmpty()) {
             return false;
         }
-
         DrawingCommand command = undoStack.pop();
+        undoBytes -= command.getSizeInBytes();
         command.undo();
         redoStack.push(command);
-
-        // Clear current stroke since we're undoing
-        currentStroke = null;
-
         updateProperties();
-
-        System.out.println("↶ Undid: " + command.getDescription() +
-                " (Undo: " + undoStack.size() + ", Redo: " + redoStack.size() + ")");
-
         return true;
     }
 
-    /**
-     * Redo the last undone command
-     */
     public boolean redo() {
         if (redoStack.isEmpty()) {
             return false;
         }
-
         DrawingCommand command = redoStack.pop();
         command.execute();
         undoStack.push(command);
-
-        // Clear current stroke since we're redoing
-        currentStroke = null;
-
+        undoBytes += command.getSizeInBytes();
         updateProperties();
-
-        System.out.println("↷ Redid: " + command.getDescription() +
-                " (Undo: " + undoStack.size() + ", Redo: " + redoStack.size() + ")");
-
         return true;
     }
 
-    /**
-     * Clear all command history
-     */
     public void clearHistory() {
         undoStack.clear();
         redoStack.clear();
-        currentStroke = null;
+        undoBytes = 0;
         updateProperties();
-
-        System.out.println("🧹 Command history cleared");
     }
 
-    /**
-     * Finish the current stroke (prevents further merging)
-     */
-    public void finishCurrentStroke() {
-        if (currentStroke instanceof StrokeCommand) {
-            ((StrokeCommand) currentStroke).finishStroke();
-        }
-        currentStroke = null;
-    }
-
-    /**
-     * Get the description of the next undo operation
-     */
-    public String getUndoDescription() {
-        if (undoStack.isEmpty()) {
-            return "Undo";
-        }
-        return "Undo " + undoStack.peek().getDescription();
-    }
-
-    /**
-     * Get the description of the next redo operation
-     */
-    public String getRedoDescription() {
-        if (redoStack.isEmpty()) {
-            return "Redo";
-        }
-        return "Redo " + redoStack.peek().getDescription();
-    }
-
-    /**
-     * Update UI binding properties
-     */
-    private void updateProperties() {
-        canUndo.set(!undoStack.isEmpty());
-        canRedo.set(!redoStack.isEmpty());
-        undoDescription.set(getUndoDescription());
-        redoDescription.set(getRedoDescription());
-    }
-
-    /**
-     * Trim undo stack to prevent memory issues
-     */
-    private void trimUndoStack() {
-        while (undoStack.size() > maxHistorySize) {
-            undoStack.remove(0); // Remove oldest command
-        }
-    }
-
-    // =====================================
-    // PROPERTIES FOR UI BINDING
-    // =====================================
-
-    public BooleanProperty canUndoProperty() {
-        return canUndo;
-    }
-
-    public BooleanProperty canRedoProperty() {
-        return canRedo;
-    }
-
-    public StringProperty undoDescriptionProperty() {
-        return undoDescription;
-    }
-
-    public StringProperty redoDescriptionProperty() {
-        return redoDescription;
-    }
-
-    // =====================================
-    // CONFIGURATION METHODS
-    // =====================================
-
-    public void setMaxHistorySize(int size) {
-        this.maxHistorySize = Math.max(1, size);
-        trimUndoStack();
-    }
-
-    public int getMaxHistorySize() {
-        return maxHistorySize;
-    }
-
-    public void setMergeConsecutiveStrokes(boolean merge) {
-        this.mergeConsecutiveStrokes = merge;
-    }
-
-    public boolean isMergeConsecutiveStrokes() {
-        return mergeConsecutiveStrokes;
-    }
-
-    // =====================================
-    // STATUS METHODS
-    // =====================================
-
-    public boolean canUndo() {
-        return !undoStack.isEmpty();
-    }
-
-    public boolean canRedo() {
-        return !redoStack.isEmpty();
-    }
-
-    public int getUndoStackSize() {
+    public int getUndoSteps() {
         return undoStack.size();
     }
 
-    public int getRedoStackSize() {
-        return redoStack.size();
+    private void updateProperties() {
+        canUndo.set(!undoStack.isEmpty());
+        canRedo.set(!redoStack.isEmpty());
+        undoDescription.set(undoStack.isEmpty() ? "Undo" : "Undo " + undoStack.peek().getDescription());
+        redoDescription.set(redoStack.isEmpty() ? "Redo" : "Redo " + redoStack.peek().getDescription());
     }
 
-    public void printStatus() {
-        System.out.println("📊 Command Manager Status:");
-        System.out.println("  Undo Stack: " + undoStack.size() + " commands");
-        System.out.println("  Redo Stack: " + redoStack.size() + " commands");
-        System.out.println("  Can Undo: " + canUndo());
-        System.out.println("  Can Redo: " + canRedo());
-        System.out.println("  Max History: " + maxHistorySize);
-        System.out.println("  Merge Strokes: " + mergeConsecutiveStrokes);
+    public ReadOnlyBooleanProperty canUndoProperty() {
+        return canUndo;
+    }
+
+    public ReadOnlyBooleanProperty canRedoProperty() {
+        return canRedo;
+    }
+
+    public ReadOnlyStringProperty undoDescriptionProperty() {
+        return undoDescription;
+    }
+
+    public ReadOnlyStringProperty redoDescriptionProperty() {
+        return redoDescription;
     }
 }

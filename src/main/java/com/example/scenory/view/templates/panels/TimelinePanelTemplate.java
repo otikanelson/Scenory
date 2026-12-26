@@ -1,25 +1,40 @@
 package com.example.scenory.view.templates.panels;
 
 import com.example.scenory.view.templates.config.TimelinePanelConfig;
+import javafx.application.Platform;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.ScrollEvent;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
 
 import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 /**
  * Template for horizontal timeline panels with frame navigation and playback controls.
  * <p>
- * TimelinePanelTemplate provides a standardized container for displaying frame markers
- * horizontally with playback button, add frame button, and frame selection support.
+ * TimelinePanelTemplate shows every frame once, as a small numbered picture, next to the
+ * buttons that play the animation and change its frames.
  * </p>
  * 
  * <h3>Key Features:</h3>
  * <ul>
- *   <li>Horizontal layout for frame markers</li>
+ *   <li>Horizontal layout for frame markers, with a picture of each frame</li>
+ *   <li>Dragging frames into a new order, and a right-click menu</li>
  *   <li>Playback button with play/pause toggle state</li>
  *   <li>Add frame button</li>
  *   <li>Frame selection with visual highlighting</li>
@@ -72,11 +87,16 @@ public class TimelinePanelTemplate extends HBox {
     private Integer selectedFrame;
     private boolean playing;
     
-    private final HBox controlsContainer;
+    private final Map<Integer, ImageView> frameImages = new HashMap<>();
+    private final VBox controlsContainer;
+    private final HBox playbackRow = new HBox(6);
+    private final HBox frameActionsRow = new HBox(6);
     private final HBox framesContainer;
     private final ScrollPane scrollPane;
     private Button playbackButton;
     private Runnable onAddFrame;
+    private BiConsumer<Integer, Integer> onReorder;
+    private Supplier<ContextMenu> contextMenu;
     
     /**
      * Creates a new TimelinePanelTemplate with the specified configuration.
@@ -94,33 +114,40 @@ public class TimelinePanelTemplate extends HBox {
         this.setAlignment(Pos.CENTER_LEFT);
         
         // Create controls container (playback, add frame buttons)
-        this.controlsContainer = new HBox(5);
-        controlsContainer.setAlignment(Pos.CENTER);
+        playbackRow.setAlignment(Pos.CENTER_LEFT);
+        frameActionsRow.setAlignment(Pos.CENTER_LEFT);
+        this.controlsContainer = new VBox(8, playbackRow, frameActionsRow);
+        controlsContainer.setAlignment(Pos.CENTER_LEFT);
         controlsContainer.getStyleClass().add("timeline-controls");
+        // However many frames there are, they never squeeze the controls.
+        controlsContainer.setMinWidth(Region.USE_PREF_SIZE);
         
         // Add playback button if enabled
         if (config.isShowPlaybackButton()) {
-            playbackButton = new Button("▶");
+            playbackButton = new Button();
+            playbackButton.setTooltip(new Tooltip("Play or stop the animation (Space)"));
             playbackButton.getStyleClass().add("playback-button");
+            updatePlaybackButton();
             playbackButton.setOnAction(event -> togglePlayback());
-            controlsContainer.getChildren().add(playbackButton);
+            playbackRow.getChildren().add(playbackButton);
         }
         
         // Add frame button if enabled
         if (config.isShowAddFrameButton()) {
-            Button addFrameButton = new Button("+");
+            Button addFrameButton = new Button("+ New frame");
+            addFrameButton.setTooltip(new Tooltip("Add a frame after this one (N)"));
             addFrameButton.getStyleClass().add("add-frame-button");
             addFrameButton.setOnAction(event -> {
                 if (onAddFrame != null) {
                     try {
                         onAddFrame.run();
                     } catch (Exception e) {
-                        System.err.println("❌ [TimelinePanelTemplate] Add frame error: " + e.getMessage());
+                        System.err.println("[TimelinePanelTemplate] Add frame error: " + e.getMessage());
                         e.printStackTrace();
                     }
                 }
             });
-            controlsContainer.getChildren().add(addFrameButton);
+            frameActionsRow.getChildren().add(addFrameButton);
         }
         
         // Create frames container
@@ -135,6 +162,14 @@ public class TimelinePanelTemplate extends HBox {
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scrollPane.getStyleClass().add("timeline-scroll");
         HBox.setHgrow(scrollPane, javafx.scene.layout.Priority.ALWAYS);
+        // An ordinary mouse wheel should move a timeline sideways.
+        scrollPane.addEventFilter(ScrollEvent.SCROLL, event -> {
+            double hidden = framesContainer.getWidth() - scrollPane.getViewportBounds().getWidth();
+            if (hidden > 0 && event.getDeltaY() != 0) {
+                scrollPane.setHvalue(scrollPane.getHvalue() - event.getDeltaY() / hidden);
+                event.consume();
+            }
+        });
         
         // Add components to panel
         this.getChildren().addAll(controlsContainer, scrollPane);
@@ -153,10 +188,8 @@ public class TimelinePanelTemplate extends HBox {
                 .getResource("/com/example/scenory/styles.css")
                 .toExternalForm();
             this.getStylesheets().add(cssFile);
-            System.out.println("✅ [TimelinePanelTemplate] CSS loaded successfully");
         } catch (Exception e) {
-            System.out.println("⚠️ [TimelinePanelTemplate] CSS loading failed: " + e.getMessage());
-            System.out.println("   Continuing with default styling");
+            System.err.println("[TimelinePanelTemplate] CSS loading failed: " + e.getMessage());
         }
     }
     
@@ -179,21 +212,8 @@ public class TimelinePanelTemplate extends HBox {
             throw new IllegalArgumentException("Frame number must be positive: " + frameNumber);
         }
         
-        // Create frame marker container
-        VBox frameMarker = new VBox(2);
-        frameMarker.setAlignment(Pos.CENTER);
-        frameMarker.setPrefWidth(config.getFrameMarkerWidth());
-        frameMarker.setPrefHeight(config.getFrameMarkerHeight());
-        frameMarker.getStyleClass().add("frame-marker");
-        
-        // Add frame number label
-        Label numberLabel = new Label(String.valueOf(frameNumber));
-        numberLabel.getStyleClass().add("frame-number-label");
-        frameMarker.getChildren().add(numberLabel);
-        
-        // Set up click handler
-        frameMarker.setOnMouseClicked(event -> selectFrame(frameNumber));
-        
+        VBox frameMarker = createFrameMarker(frameNumber);
+
         // Store and add to container
         frameMarkers.put(frameNumber, frameMarker);
         
@@ -207,6 +227,205 @@ public class TimelinePanelTemplate extends HBox {
         }
     }
     
+    private VBox createFrameMarker(int frameNumber) {
+        VBox frameMarker = new VBox(3);
+        frameMarker.setAlignment(Pos.CENTER);
+        frameMarker.setMinWidth(Region.USE_PREF_SIZE);
+
+        // The picture fits inside the configured size, whatever the shape of the project
+        ImageView image = new ImageView();
+        image.setPreserveRatio(true);
+        image.setFitWidth(config.getFrameMarkerWidth());
+        image.setFitHeight(config.getFrameMarkerHeight());
+        frameImages.put(frameNumber, image);
+        frameMarker.getChildren().add(image);
+        frameMarker.getStyleClass().add("frame-marker");
+        
+        // Add frame number label
+        Label numberLabel = new Label(String.valueOf(frameNumber));
+        numberLabel.getStyleClass().add("frame-number-label");
+        frameMarker.getChildren().add(numberLabel);
+        
+        // Set up click handler
+        frameMarker.setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.isStillSincePress()) {
+                selectFrame(frameNumber);
+            }
+        });
+        enableReordering(frameMarker, frameNumber);
+        return frameMarker;
+    }
+
+    private void enableReordering(VBox marker, int frameNumber) {
+        marker.setOnDragDetected(event -> {
+            if (onReorder != null && event.getButton() == MouseButton.PRIMARY) {
+                ClipboardContent content = new ClipboardContent();
+                content.putString("Frame " + frameNumber);
+                marker.startDragAndDrop(TransferMode.MOVE).setContent(content);
+                event.consume();
+            }
+        });
+        marker.setOnDragOver(event -> {
+            if (event.getGestureSource() != marker && framesContainer.getChildren().contains(event.getGestureSource())) {
+                event.acceptTransferModes(TransferMode.MOVE);
+                if (!marker.getStyleClass().contains("frame-marker-drop")) {
+                    marker.getStyleClass().add("frame-marker-drop");
+                }
+                event.consume();
+            }
+        });
+        marker.setOnDragExited(event -> marker.getStyleClass().remove("frame-marker-drop"));
+        marker.setOnDragDropped(event -> {
+            int from = framesContainer.getChildren().indexOf(event.getGestureSource());
+            event.setDropCompleted(from >= 0);
+            event.consume();
+            if (from >= 0) {
+                // The list changes once this drag is completely over.
+                Platform.runLater(() -> onReorder.accept(from + 1, frameNumber));
+            }
+        });
+        marker.setOnContextMenuRequested(event -> {
+            if (contextMenu != null) {
+                selectFrame(frameNumber);
+                contextMenu.get().show(marker, event.getScreenX(), event.getScreenY());
+                event.consume();
+            }
+        });
+    }
+
+    /**
+     * Lets frames be dragged into a new order.
+     *
+     * @param onReorder receives the old and the new number of the frame
+     */
+    public void setOnReorder(BiConsumer<Integer, Integer> onReorder) {
+        this.onReorder = onReorder;
+    }
+
+    /**
+     * Shows a menu when a frame is right-clicked. The frame is selected first.
+     *
+     * @param contextMenu creates the menu
+     */
+    public void setFrameContextMenu(Supplier<ContextMenu> contextMenu) {
+        this.contextMenu = contextMenu;
+    }
+
+    /**
+     * Shows one marker for each picture, in order.
+     *
+     * @param pictures what each frame looks like
+     */
+    public void setFrames(List<Image> pictures) {
+        setFrameCount(pictures.size());
+        for (int i = 0; i < pictures.size(); i++) {
+            setFrameImage(i + 1, pictures.get(i));
+        }
+    }
+
+    /**
+     * Changes the picture of one frame.
+     *
+     * @param frameNumber the frame, counting from 1
+     * @param picture     what it looks like now
+     */
+    public void setFrameImage(int frameNumber, Image picture) {
+        ImageView view = frameImages.get(frameNumber);
+        if (view != null) {
+            view.setImage(picture);
+        }
+    }
+
+    private void setFrameCount(int count) {
+        for (int number = frameMarkers.size(); number > count; number--) {
+            removeFrameMarker(number);
+        }
+        for (int number = frameMarkers.size() + 1; number <= count; number++) {
+            VBox marker = createFrameMarker(number);
+            frameMarkers.put(number, marker);
+            framesContainer.getChildren().add(marker);
+        }
+    }
+
+    /**
+     * Highlights a frame without telling the selection callback, for when the
+     * selection was changed somewhere else, and scrolls to it.
+     *
+     * @param frameNumber the frame to highlight, counting from 1
+     */
+    public void showSelectedFrame(int frameNumber) {
+        highlight(frameNumber);
+        VBox marker = frameMarkers.get(frameNumber);
+        if (marker != null) {
+            // Sizes are only right once a marker that was just added has been laid out.
+            Platform.runLater(() -> scrollTo(marker));
+        }
+    }
+
+    private void scrollTo(VBox marker) {
+        double visible = scrollPane.getViewportBounds().getWidth();
+        double hidden = framesContainer.getWidth() - visible;
+        if (hidden <= 0) {
+            return;
+        }
+        double left = scrollPane.getHvalue() * hidden;
+        double from = marker.getBoundsInParent().getMinX();
+        double to = marker.getBoundsInParent().getMaxX();
+        if (from < left) {
+            scrollPane.setHvalue(from / hidden);
+        } else if (to > left + visible) {
+            scrollPane.setHvalue((to - visible) / hidden);
+        }
+    }
+
+    private void highlight(int frameNumber) {
+        // Deselect previously selected frame
+        if (selectedFrame != null && frameMarkers.containsKey(selectedFrame)) {
+            VBox prevMarker = frameMarkers.get(selectedFrame);
+            prevMarker.getStyleClass().remove("frame-marker-selected");
+        }
+        
+        // Update selection
+        selectedFrame = frameNumber;
+        
+        // Apply visual highlighting
+        VBox marker = frameMarkers.get(frameNumber);
+        if (marker != null && !marker.getStyleClass().contains("frame-marker-selected")) {
+            marker.getStyleClass().add("frame-marker-selected");
+        }
+    }
+
+    /** Drawn rather than written, because not every font has these symbols. */
+    private SVGPath createPlaybackIcon() {
+        SVGPath icon = new SVGPath();
+        icon.setContent(playing ? "M1,1 H11 V11 H1 Z" : "M1,0 L11,6 L1,12 Z");
+        icon.getStyleClass().add("playback-icon");
+        return icon;
+    }
+
+    /**
+     * Adds something of your own next to the playback button.
+     *
+     * @param control the node to add
+     */
+    public void addControl(Node control) {
+        playbackRow.getChildren().add(control);
+    }
+
+    /**
+     * Adds a button next to the add frame button.
+     *
+     * @param label   what it says
+     * @param tooltip a longer explanation
+     * @param action  what it does
+     */
+    public void addFrameAction(String label, String tooltip, Runnable action) {
+        Button button = new Button(label);
+        button.setTooltip(new Tooltip(tooltip));
+        button.setOnAction(event -> action.run());
+        frameActionsRow.getChildren().add(button);
+    }
+
     /**
      * Removes a frame marker from the timeline.
      * 
@@ -214,6 +433,7 @@ public class TimelinePanelTemplate extends HBox {
      */
     public void removeFrameMarker(int frameNumber) {
         VBox marker = frameMarkers.remove(frameNumber);
+        frameImages.remove(frameNumber);
         if (marker != null) {
             framesContainer.getChildren().remove(marker);
             
@@ -229,6 +449,7 @@ public class TimelinePanelTemplate extends HBox {
      */
     public void clearFrameMarkers() {
         frameMarkers.clear();
+        frameImages.clear();
         framesContainer.getChildren().clear();
         selectedFrame = null;
     }
@@ -240,31 +461,18 @@ public class TimelinePanelTemplate extends HBox {
      */
     public void selectFrame(int frameNumber) {
         if (!frameMarkers.containsKey(frameNumber)) {
-            System.err.println("⚠️ [TimelinePanelTemplate] Cannot select non-existent frame: " + frameNumber);
+            System.err.println("[TimelinePanelTemplate] Cannot select non-existent frame: " + frameNumber);
             return;
         }
         
-        // Deselect previously selected frame
-        if (selectedFrame != null && frameMarkers.containsKey(selectedFrame)) {
-            VBox prevMarker = frameMarkers.get(selectedFrame);
-            prevMarker.getStyleClass().remove("frame-marker-selected");
-        }
-        
-        // Update selection
-        selectedFrame = frameNumber;
-        
-        // Apply visual highlighting
-        VBox marker = frameMarkers.get(frameNumber);
-        if (marker != null && !marker.getStyleClass().contains("frame-marker-selected")) {
-            marker.getStyleClass().add("frame-marker-selected");
-        }
-        
+        highlight(frameNumber);
+
         // Invoke selection callback
         if (config.getOnFrameSelect() != null) {
             try {
                 config.getOnFrameSelect().accept(frameNumber);
             } catch (Exception e) {
-                System.err.println("❌ [TimelinePanelTemplate] Frame selection callback error: " + e.getMessage());
+                System.err.println("[TimelinePanelTemplate] Frame selection callback error: " + e.getMessage());
                 e.printStackTrace();
             }
         }
@@ -291,7 +499,7 @@ public class TimelinePanelTemplate extends HBox {
             try {
                 config.getOnPlaybackToggle().accept(playing);
             } catch (Exception e) {
-                System.err.println("❌ [TimelinePanelTemplate] Playback toggle callback error: " + e.getMessage());
+                System.err.println("[TimelinePanelTemplate] Playback toggle callback error: " + e.getMessage());
                 e.printStackTrace();
             }
         }
@@ -308,11 +516,12 @@ public class TimelinePanelTemplate extends HBox {
     }
     
     /**
-     * Updates the playback button text based on the current state.
+     * Updates the playback button based on the current state.
      */
     private void updatePlaybackButton() {
         if (playbackButton != null) {
-            playbackButton.setText(playing ? "⏸" : "▶");
+            playbackButton.setGraphic(createPlaybackIcon());
+            playbackButton.setText(playing ? "Stop" : "Play");
         }
     }
     

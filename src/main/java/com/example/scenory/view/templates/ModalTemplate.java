@@ -135,7 +135,6 @@ public class ModalTemplate {
         }
         
         try {
-            System.out.println("📄 [ModalTemplate] Loading FXML: " + fxmlPath);
             
             FXMLLoader loader = new FXMLLoader(ModalTemplate.class.getResource(fxmlPath));
             Parent root = loader.load();
@@ -143,9 +142,7 @@ public class ModalTemplate {
             ModalTemplate modal = new ModalTemplate(root, config);
             modal.controller = loader.getController();
             
-            System.out.println("✅ [ModalTemplate] FXML loaded successfully");
             return modal;
-            
         } catch (IOException e) {
             throw new RuntimeException(
                 "[ModalTemplate] FXML loading: Could not load " + fxmlPath + " (file not found or IO error)", 
@@ -221,10 +218,8 @@ public class ModalTemplate {
                 .getResource("/com/example/scenory/styles.css")
                 .toExternalForm();
             scene.getStylesheets().add(cssFile);
-            System.out.println("✅ [ModalTemplate] CSS loaded successfully");
         } catch (Exception e) {
-            System.out.println("⚠️ [ModalTemplate] CSS loading failed: " + e.getMessage());
-            System.out.println("   Continuing with default styling");
+            System.err.println("[ModalTemplate] CSS loading failed: " + e.getMessage());
         }
     }
     
@@ -235,7 +230,6 @@ public class ModalTemplate {
         if (!config.getStyleClasses().isEmpty()) {
             Parent root = scene.getRoot();
             root.getStyleClass().addAll(config.getStyleClasses());
-            System.out.println("✅ [ModalTemplate] Applied " + config.getStyleClasses().size() + " custom style classes");
         }
     }
     
@@ -248,7 +242,7 @@ public class ModalTemplate {
                 try {
                     config.getOnClose().accept(null);
                 } catch (Exception e) {
-                    System.err.println("❌ [ModalTemplate] Close callback error: " + e.getMessage());
+                    System.err.println("[ModalTemplate] Close callback error: " + e.getMessage());
                     System.err.println("   Stack trace: " + e.getClass().getName() + " at " + 
                         (e.getStackTrace().length > 0 ? e.getStackTrace()[0].toString() : "unknown"));
                 }

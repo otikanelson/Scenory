@@ -30,13 +30,6 @@
       <version>${javafx.version}</version>
     </dependency>
 
-    <!-- JavaFX Swing Integration -->
-    <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-swing</artifactId>
-      <version>${javafx.version}</version>
-    </dependency>
-
     <!-- JUnit Testing -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
@@ -50,47 +43,6 @@
       <version>${junit.version}</version>
       <scope>test</scope>
     </dependency>
-
-    <!-- jqwik for property-based testing -->
-    <dependency>
-      <groupId>net.jqwik</groupId>
-      <artifactId>jqwik</artifactId>
-      <version>1.8.2</version>
-      <scope>test</scope>
-    </dependency>
-
-    <!-- TestFX for JavaFX testing -->
-    <dependency>
-      <groupId>org.testfx</groupId>
-      <artifactId>testfx-core</artifactId>
-      <version>4.0.18</version>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.testfx</groupId>
-      <artifactId>testfx-junit5</artifactId>
-      <version>4.0.18</version>
-      <scope>test</scope>
-    </dependency>
-
-      <dependency>
-        <groupId>mysql</groupId>
-        <artifactId>mysql-connector-java</artifactId>
-        <version>8.0.33</version>
-      </dependency>
-
-    <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-web</artifactId>
-      <version>17.0.2</version>
-    </dependency>
-
-      <!-- HikariCP for connection pooling -->
-      <dependency>
-        <groupId>com.zaxxer</groupId>
-        <artifactId>HikariCP</artifactId>
-        <version>5.0.1</version>
-      </dependency>
 
       <!-- Jackson for JSON handling -->
       <dependency>
@@ -115,6 +67,10 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.0.0</version>
+        <configuration>
+          <!-- Tests run on the plain classpath, which needs no module settings of its own. -->
+          <useModulePath>false</useModulePath>
+        </configuration>
       </plugin>
       <plugin>
         <groupId>org.openjfx</groupId>

@@ -2,181 +2,79 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
 
-<BorderPane xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.example.scenory.controller.WelcomeController"
-            styleClass="welcome-screen">
+<!-- The controller puts the home picture behind everything else. -->
+<StackPane fx:id="root" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.example.scenory.controller.WelcomeController"
+           styleClass="welcome-screen">
+    <BorderPane>
 
-    <!-- ============ SIDEBAR (YT Music-style: compact, flat, quiet) ============ -->
-    <left>
-        <VBox styleClass="sidebar" spacing="0">
-
-            <!-- Logo -->
-            <HBox styleClass="sidebar-header" spacing="8" alignment="CENTER_LEFT">
-                <padding>
-                    <Insets top="20" right="20" bottom="20" left="20" />
-                </padding>
-                <Label text="🎬" styleClass="sidebar-logo-icon" />
-                <Label text="Scenory" styleClass="sidebar-logo-text" />
-            </HBox>
-
-            <!-- Navigation -->
-            <VBox spacing="2" styleClass="sidebar-nav">
-                <padding>
-                    <Insets top="8" right="12" bottom="8" left="12" />
-                </padding>
-
-                <Button text="Tutorials" styleClass="sidebar-nav-button" onAction="#openTutorials">
-                    <graphic><Label text="📚" styleClass="sidebar-nav-icon" /></graphic>
-                </Button>
-                <Button text="Tips" styleClass="sidebar-nav-button" onAction="#openTips">
-                    <graphic><Label text="💡" styleClass="sidebar-nav-icon" /></graphic>
-                </Button>
-                <Button text="Help" styleClass="sidebar-nav-button" onAction="#showHelp">
-                    <graphic><Label text="❓" styleClass="sidebar-nav-icon" /></graphic>
-                </Button>
-                <Button text="About" styleClass="sidebar-nav-button" onAction="#showAbout">
-                    <graphic><Label text="ℹ️" styleClass="sidebar-nav-icon" /></graphic>
-                </Button>
-            </VBox>
-
-            <!-- Spacer -->
-            <Region VBox.vgrow="ALWAYS" />
-
-            <!-- Sidebar Footer -->
-            <VBox styleClass="sidebar-footer" spacing="2">
-                <padding>
-                    <Insets top="8" right="12" bottom="16" left="12" />
-                </padding>
-                <Button text="Settings" styleClass="sidebar-nav-button" onAction="#openSettings">
-                    <graphic><Label text="⚙️" styleClass="sidebar-nav-icon" /></graphic>
-                </Button>
-                <Label text="v1.0" styleClass="sidebar-version">
-                    <padding>
-                        <Insets top="8" right="0" bottom="0" left="12" />
-                    </padding>
+        <!-- ============ SIDEBAR ============ -->
+        <left>
+            <VBox styleClass="sidebar">
+                <HBox spacing="11" alignment="CENTER_LEFT">
+                    <padding><Insets top="22" right="20" bottom="22" left="22" /></padding>
+                    <ImageView fitWidth="34" fitHeight="34" preserveRatio="true" smooth="true">
+                        <Image url="@icon.png" requestedWidth="68" requestedHeight="68" preserveRatio="true" smooth="true" />
+                    </ImageView>
+                    <Label text="Scenory" styleClass="sidebar-logo-text" />
+                </HBox>
+                <VBox spacing="2">
+                    <padding><Insets right="12" left="12" /></padding>
+                    <Button text="Quick guide" styleClass="sidebar-nav-button" onAction="#showGuide">
+                        <graphic><SVGPath styleClass="nav-icon" content="M9,1.5 A7.5,7.5 0 1 1 8.99,1.5 Z M7.3,6 L12,9 L7.3,12 Z" /></graphic>
+                    </Button>
+                    <Button text="Keyboard shortcuts" styleClass="sidebar-nav-button" onAction="#showShortcuts">
+                        <graphic><SVGPath styleClass="nav-icon" content="M3,4 H15 A1.5,1.5 0 0 1 16.5,5.5 V12.5 A1.5,1.5 0 0 1 15,14 H3 A1.5,1.5 0 0 1 1.5,12.5 V5.5 A1.5,1.5 0 0 1 3,4 Z M4.7,7.2 H5.3 M8.7,7.2 H9.3 M12.7,7.2 H13.3 M5.8,10.8 H12.2" /></graphic>
+                    </Button>
+                    <Button text="Wallpaper" styleClass="sidebar-nav-button" onAction="#changePicture">
+                        <graphic><SVGPath styleClass="nav-icon" content="M3,3 H15 A1.5,1.5 0 0 1 16.5,4.5 V13.5 A1.5,1.5 0 0 1 15,15 H3 A1.5,1.5 0 0 1 1.5,13.5 V4.5 A1.5,1.5 0 0 1 3,3 Z M1.8,12.6 L6,8.4 L9.2,11.6 L11.6,9.6 L16.2,13.4 M12.4,5.4 A1.1,1.1 0 1 1 12.39,5.4 Z" /></graphic>
+                    </Button>
+                    <Button text="About" styleClass="sidebar-nav-button" onAction="#showAbout">
+                        <graphic><SVGPath styleClass="nav-icon" content="M9,1.5 A7.5,7.5 0 1 1 8.99,1.5 Z M9,8.2 V12.6 M9,5.4 V5.5" /></graphic>
+                    </Button>
+                </VBox>
+                <Region VBox.vgrow="ALWAYS" />
+                <Label text="Version 1.0" styleClass="sidebar-version">
+                    <padding><Insets bottom="18" left="24" /></padding>
                 </Label>
             </VBox>
-        </VBox>
-    </left>
+        </left>
 
-    <!-- ============ MAIN CONTENT (flat background, no image overlay) ============ -->
-    <center>
-        <ScrollPane fitToWidth="true" fitToHeight="true" styleClass="main-scroll-pane">
-            <StackPane styleClass="page-background">
-                <Region styleClass="page-bg-image" />
-                <Region styleClass="page-bg-overlay" />
+        <!-- ============ MAIN CONTENT ============ -->
+        <center>
+            <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="main-scroll-pane">
+                <VBox spacing="28">
+                    <padding><Insets top="44" right="48" bottom="10" left="52" /></padding>
 
-                <VBox spacing="0" styleClass="main-content">
-
-                <VBox spacing="44" styleClass="content-area">
-                    <padding>
-                        <Insets top="48" right="56" bottom="80" left="56" />
-                    </padding>
-
-                    <!-- ============ HERO — plain text, no boxed panel ============ -->
-                    <VBox alignment="CENTER_LEFT" spacing="10" styleClass="hero-section">
-                        <Label text="STORYBOARDING" styleClass="hero-eyebrow" />
-                        <Label text="Create Beautiful Stories" styleClass="hero-title" wrapText="true" />
-                        <Label text="Design storyboards for film, animation, and digital content."
-                               styleClass="hero-subtitle" wrapText="true" maxWidth="600" />
-                        <HBox alignment="CENTER_LEFT" spacing="12">
-                            <VBox.margin>
-                                <Insets top="12" right="0" bottom="0" left="0" />
-                            </VBox.margin>
-                            <Button text="Start Creating" styleClass="hero-cta-primary" onAction="#createCustomProject" />
-                            <Button text="Open Project" styleClass="hero-cta-secondary" onAction="#openExistingProject" />
+                    <VBox alignment="CENTER_LEFT" spacing="8">
+                        <Label text="Make your drawings move" styleClass="hero-title" wrapText="true" minHeight="-Infinity" />
+                        <Label text="Draw frame by frame, watch it play, and export a video for TikTok or YouTube."
+                               styleClass="hero-subtitle" wrapText="true" maxWidth="430" minHeight="-Infinity" />
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <VBox.margin><Insets top="14" /></VBox.margin>
+                            <Button text="New animation" styleClass="hero-cta-primary" onAction="#createCustomProject" />
+                            <Button text="Open project" styleClass="hero-cta-secondary" onAction="#openExistingProject" />
                         </HBox>
                     </VBox>
 
-                    <!-- ============ TEMPLATES ============ -->
-                    <VBox spacing="16" styleClass="templates-section">
-                        <Label text="Quick Start Templates" styleClass="section-title" />
-
-                        <HBox spacing="16" styleClass="template-cards-container">
-                            <!-- YouTube Template -->
-                            <VBox spacing="0" styleClass="template-card" onMouseClicked="#createYouTubeProject">
-                                <StackPane styleClass="template-image-container">
-                                    <Label text="📺" styleClass="template-emoji" />
-                                </StackPane>
-                                <VBox spacing="4">
-                                    <padding>
-                                        <Insets top="12" right="14" bottom="14" left="14" />
-                                    </padding>
-                                    <Label text="YouTube Video" styleClass="template-card-title" />
-                                    <Label text="16:9 · 30fps" styleClass="template-card-subtitle" />
-                                    <Button text="Create" styleClass="template-card-button"
-                                            onAction="#createYouTubeProject">
-                                        <VBox.margin><Insets top="10" /></VBox.margin>
-                                    </Button>
-                                </VBox>
-                            </VBox>
-
-                            <!-- Film Template -->
-                            <VBox spacing="0" styleClass="template-card" onMouseClicked="#createFilmProject">
-                                <StackPane styleClass="template-image-container">
-                                    <Label text="🎬" styleClass="template-emoji" />
-                                </StackPane>
-                                <VBox spacing="4">
-                                    <padding>
-                                        <Insets top="12" right="14" bottom="14" left="14" />
-                                    </padding>
-                                    <Label text="Film Production" styleClass="template-card-title" />
-                                    <Label text="2.35:1 · 24fps" styleClass="template-card-subtitle" />
-                                    <Button text="Create" styleClass="template-card-button"
-                                            onAction="#createFilmProject">
-                                        <VBox.margin><Insets top="10" /></VBox.margin>
-                                    </Button>
-                                </VBox>
-                            </VBox>
-
-                            <!-- Custom Template -->
-                            <VBox spacing="0" styleClass="template-card" onMouseClicked="#createCustomProject">
-                                <StackPane styleClass="template-image-container">
-                                    <Label text="⚙️" styleClass="template-emoji" />
-                                </StackPane>
-                                <VBox spacing="4">
-                                    <padding>
-                                        <Insets top="12" right="14" bottom="14" left="14" />
-                                    </padding>
-                                    <Label text="Custom Project" styleClass="template-card-title" />
-                                    <Label text="Your specifications" styleClass="template-card-subtitle" />
-                                    <Button text="Create" styleClass="template-card-button"
-                                            onAction="#createCustomProject">
-                                        <VBox.margin><Insets top="10" /></VBox.margin>
-                                    </Button>
-                                </VBox>
-                            </VBox>
-                        </HBox>
+                    <VBox spacing="13">
+                        <Label text="Start from a template" styleClass="section-title" />
+                        <HBox fx:id="templates" spacing="14" />
                     </VBox>
 
-                    <!-- ============ RECENT PROJECTS ============ -->
-                    <VBox spacing="16" styleClass="recent-section">
-                        <HBox alignment="CENTER_LEFT" spacing="16">
-                            <Label text="Recent Projects" styleClass="section-title" />
-                            <Region HBox.hgrow="ALWAYS" />
-                            <Button text="View All" styleClass="view-all-button" onAction="#browseAllProjects" />
-                        </HBox>
-
+                    <VBox spacing="13">
+                        <Label text="Recent projects" styleClass="section-title" />
                         <ScrollPane fitToHeight="true" hbarPolicy="AS_NEEDED" vbarPolicy="NEVER"
                                     styleClass="recent-scroll-pane">
-                            <HBox fx:id="recentProjectsContainer" spacing="16" styleClass="recent-projects-grid">
-                                <!-- Populated by controller; placeholder below shows on first launch -->
-                                <VBox styleClass="empty-state" alignment="CENTER" spacing="6">
-                                    <Label text="No recent projects yet" styleClass="empty-state-title" />
-                                    <Label text="Start your first storyboard above" styleClass="empty-state-subtitle" />
-                                </VBox>
-                            </HBox>
+                            <HBox fx:id="recentProjectsContainer" spacing="14" styleClass="recent-projects" />
                         </ScrollPane>
                     </VBox>
-
                 </VBox>
-
-                </VBox>
-
-            </StackPane>
-        </ScrollPane>
-    </center>
-
-</BorderPane>
+            </ScrollPane>
+        </center>
+    </BorderPane>
+</StackPane>

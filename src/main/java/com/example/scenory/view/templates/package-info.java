@@ -8,7 +8,6 @@
  * 
  * <h2>Key Components:</h2>
  * <ul>
- *   <li>{@code ModalTemplate} - Base template for modal dialog windows</li>
  *   <li>{@code config} subpackage - Configuration objects for template customization</li>
  *   <li>{@code panels} subpackage - Template classes for interface panels</li>
  * </ul>

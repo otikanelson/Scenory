@@ -1,95 +1,96 @@
 package com.example.scenory;
 
 import java.io.IOException;
-import java.net.URL;
+import java.io.InputStream;
+import java.nio.file.Path;
+
+import com.example.scenory.controller.Navigator;
 
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
+import javafx.application.HostServices;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 public class ScenoryApplication extends Application {
+
+    private static final String[] FONTS = {
+        "Inter/Inter-Regular.ttf",
+        "Inter/Inter-SemiBold.ttf",
+        "Inter/Inter-Bold.ttf",
+        "Space_Grotesk/static/SpaceGrotesk-Regular.ttf",
+        "Space_Grotesk/static/SpaceGrotesk-Medium.ttf",
+        "Space_Grotesk/static/SpaceGrotesk-SemiBold.ttf",
+        "Space_Grotesk/static/SpaceGrotesk-Bold.ttf",
+    };
+
+    private static final int[] ICON_SIZES = {16, 20, 24, 32, 40, 48, 64, 128, 256};
+
+    private static HostServices hostServices;
+
     @Override
-    public void start(Stage stage) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(
-                ScenoryApplication.class.getResource("welcome-view.fxml")
-        );
-        Scene scene = new Scene(fxmlLoader.load(), 1200, 800);
+    public void start(Stage stage) {
+        hostServices = getHostServices();
+        loadFonts();
 
-        // Load custom fonts
-        try {
-            // Inter
-            Font.loadFont(getClass().getResourceAsStream("/com/example/scenory/fonts/Inter/static/Inter-Regular.ttf"), 14);
-            Font.loadFont(getClass().getResourceAsStream("/com/example/scenory/fonts/Inter/static/Inter-Bold.ttf"), 14);
-            
-            // Outfit
-            Font.loadFont(getClass().getResourceAsStream("/com/example/scenory/fonts/Outfit/static/Outfit-Regular.ttf"), 14);
-            Font.loadFont(getClass().getResourceAsStream("/com/example/scenory/fonts/Outfit/static/Outfit-ExtraBold.ttf"), 14);
-            
-            // Space Grotesk
-            Font.loadFont(getClass().getResourceAsStream("/com/example/scenory/fonts/Space_Grotesk/static/SpaceGrotesk-Regular.ttf"), 14);
-            Font.loadFont(getClass().getResourceAsStream("/com/example/scenory/fonts/Space_Grotesk/static/SpaceGrotesk-Medium.ttf"), 14);
-            Font.loadFont(getClass().getResourceAsStream("/com/example/scenory/fonts/Space_Grotesk/static/SpaceGrotesk-SemiBold.ttf"), 14);
-            Font.loadFont(getClass().getResourceAsStream("/com/example/scenory/fonts/Space_Grotesk/static/SpaceGrotesk-Bold.ttf"), 14);
-            
-            // JetBrains Mono
-            Font.loadFont(getClass().getResourceAsStream("/com/example/scenory/fonts/JetBrainsMono/static/JetBrainsMono-Regular.ttf"), 14);
-            
-            System.out.println("✅ Custom fonts loaded successfully (including Space Grotesk)");
-        } catch (Exception e) {
-            System.out.println("⚠️ Could not load custom fonts: " + e.getMessage());
-        }
-
-        try {
-            String cssFile = ScenoryApplication.class.getResource("styles.css").toExternalForm();
-            scene.getStylesheets().add(cssFile);
-            System.out.println("✅ CSS loaded successfully from: " + cssFile);
-            System.out.println("📋 Total stylesheets loaded: " + scene.getStylesheets().size());
-        } catch (Exception e) {
-            System.out.println("⚠️ CSS file not found. Running with default styling.");
-            e.printStackTrace();
-        }
-
-        stage.setTitle("Scenory - Professional Storyboard Creator");
-
-        // ✅ Correct icon loading
-        URL iconUrl = ScenoryApplication.class.getResource("/com/example/scenory/icon.png");
-        if (iconUrl != null) {
-            stage.getIcons().add(new Image(iconUrl.toExternalForm()));
-            System.out.println("🖼️ App icon loaded successfully");
-        } else {
-            System.out.println("⚠️ Icon not found at: /com/example/scenory/icon.png");
-        }
-
+        Scene scene = new Scene(new Pane());
+        scene.getStylesheets().add(ScenoryApplication.class.getResource("styles.css").toExternalForm());
         stage.setScene(scene);
-        stage.setMinWidth(1000);
-        stage.setMinHeight(750);
-        
-        // Add listener to fix window position when restoring from maximized
-        stage.maximizedProperty().addListener((observable, wasMaximized, isNowMaximized) -> {
-            if (wasMaximized && !isNowMaximized) {
-                // Window was just restored from maximized state
-                // Fix the position if it's negative (title bar above screen)
-                javafx.application.Platform.runLater(() -> {
-                    if (stage.getY() < 0) {
-                        System.out.println("⚠️ Detected negative Y position after restore: " + stage.getY());
-                        System.out.println("🔧 Fixing window position...");
-                        stage.setY(0);  // Move to top of screen (title bar visible)
-                        stage.setX(Math.max(0, stage.getX()));  // Ensure X is also valid
-                    }
-                });
-            }
-        });
-        
-        stage.setMaximized(true);
-        stage.show();
+        for (int size : ICON_SIZES) { // the title bar, taskbar and Alt+Tab each take the one that fits
+            stage.getIcons().add(new Image(
+                    ScenoryApplication.class.getResource("icons/icon-" + size + ".png").toExternalForm()));
+        }
+        scene.setFill(Color.web("#121212")); // no white flash while the window opens
+        centerOnScreen(stage);
 
-        System.out.println("🚀 Scenory application started - Welcome screen displayed");
+        Navigator.showWelcome(stage);
+        stage.show();
+        // Only now: the window is maximized from a proper centred place, and returns to it when restored.
+        // Nothing may set its position or size after this, or it slips off the edges of the screen.
+        stage.setMaximized(true);
+    }
+
+    /** Gives the window a comfortable size in the middle of the screen, leaving the taskbar free. */
+    private static void centerOnScreen(Stage stage) {
+        Rectangle2D screen = Screen.getPrimary().getVisualBounds();
+        double width = Math.min(1200, screen.getWidth() * 0.9);
+        double height = Math.min(760, screen.getHeight() * 0.9);
+        stage.setMinWidth(Math.min(900, width));
+        stage.setMinHeight(Math.min(560, height));
+        stage.setWidth(width);
+        stage.setHeight(height);
+        stage.setX(screen.getMinX() + (screen.getWidth() - width) / 2);
+        stage.setY(screen.getMinY() + (screen.getHeight() - height) / 2);
+    }
+
+    private static void loadFonts() {
+        for (String font : FONTS) {
+            try (InputStream in = ScenoryApplication.class.getResourceAsStream("fonts/" + font)) {
+                if (in == null || Font.loadFont(in, 14) == null) {
+                    System.err.println("Font not found: " + font); // the system font is used instead
+                }
+            } catch (IOException e) {
+                System.err.println("Could not load " + font + ": " + e.getMessage());
+            }
+        }
+    }
+
+    /** Opens a file in the program made for it, or a folder in the computer's own file manager. */
+    public static void openFile(Path file) {
+        hostServices.showDocument(file.toUri().toString());
+    }
+
+    /** Opens a web page in the browser. */
+    public static void openLink(String address) {
+        hostServices.showDocument(address);
     }
 
     public static void main(String[] args) {
-        launch();
+        launch(args);
     }
 }

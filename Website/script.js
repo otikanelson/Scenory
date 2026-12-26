@@ -1,8 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   const navbar = document.getElementById('navbar');
   const showcase = document.getElementById('showcase');
-  const video = document.getElementById('mockupVideo');
-  const fallback = document.getElementById('videoFallback');
 
   const deckItems = [
     { el: document.getElementById('item1'), type: 'text' },
@@ -12,13 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
     { el: document.getElementById('item5'), type: 'text' },
     { el: document.getElementById('item6'), type: 'media' }
   ];
-
-  if (video) {
-    video.addEventListener('loadedmetadata', () => {
-      video.style.display = 'block';
-      if (fallback) fallback.style.display = 'none';
-    });
-  }
 
   const clamp = (val, min = 0, max = 1) => Math.min(Math.max(val, min), max);
 

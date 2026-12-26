@@ -1,5 +1,88 @@
-<img width="1182" height="759" alt="Screenshot 2025-06-18 024448" src="https://github.com/user-attachments/assets/20a10352-abef-420a-9250-51f927867561" />
-<img width="1190" height="524" alt="Screenshot 2025-06-14 021031" src="https://github.com/user-attachments/assets/7723175c-936e-44e7-b3e6-6cbf0789d2b9" />
-<img width="1205" height="767" alt="Screenshot 2025-06-17 231537" src="https://github.com/user-attachments/assets/c7cf57b5-d760-47e2-83ed-cbe563c6fbf4" />
-<img width="1148" height="691" alt="Screenshot 2025-06-18 172701" src="https://github.com/user-attachments/assets/3daa2a32-9261-408a-9883-1dbea16f7615" />
-<img width="1365" height="767" alt="Screenshot 2025-06-19 232156" src="https://github.com/user-attachments/assets/4d7798fb-1af4-47aa-944d-cd6a55c0e63a" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo/scenory-logo-light.svg">
+  <img src="docs/logo/scenory-logo-dark.svg" alt="Scenory" height="72">
+</picture>
+
+A simple desktop studio for hand-drawn, frame-by-frame animation, made for short-form creators.
+
+**Draw. Animate. Play. Export.**
+
+![The Scenory editor](docs/screenshots/editor.png)
+
+## What it does
+
+- **Draw** with a pencil, eraser, line, rectangle and circle, in any size, colour and opacity
+- **See the previous frame** in faint blue while you draw the next one
+- **Manage frames**: add, duplicate, delete, and drag them into a new order
+- **Undo and redo** everything, across all frames
+- **Play** the animation at 6 to 30 frames a second, once or in a loop
+- **Export** for TikTok, YouTube, WhatsApp, as a GIF, or as PNG pictures with a see-through background. Choose the shape, size, quality, repeats and frames, and watch the result before you save it
+- **Learn it in half a minute** from the animated guide (F1)
+- **Choose the wallpaper** on the start screen: sunset, moonlight, or a photo of your own
+- **Save** to a single `.scenory` file. There is no database and nothing else to install
+
+![The start screen](docs/screenshots/start.png)
+
+![Exporting a video](docs/screenshots/export.png)
+
+![The animated guide](docs/screenshots/guide.png)
+
+## Run it
+
+You need [Java 21](https://adoptium.net/temurin/releases/?version=21) or newer. Maven is included.
+
+Windows:
+
+```
+.\mvnw.cmd clean javafx:run
+```
+
+macOS or Linux:
+
+```
+./mvnw clean javafx:run
+```
+
+The first start downloads JavaFX and takes a few minutes.
+
+## Keyboard shortcuts
+
+| Key | Does |
+| --- | --- |
+| P, E, L, R, C | Pencil, eraser, line, rectangle, circle |
+| Shift while dragging | Even shapes and straight lines |
+| [ and ] | Smaller and larger brush |
+| N | New frame |
+| Ctrl+D, Delete | Duplicate or delete the frame |
+| Left, Right | Previous or next frame |
+| Space | Play or stop |
+| O | Show or hide the previous frame |
+| Ctrl+Z, Ctrl+Y | Undo, redo |
+| Ctrl+mouse wheel, Ctrl+0 | Zoom, fit to window |
+| Ctrl+S, Ctrl+O, Ctrl+E | Save, open, export |
+| F1 | The animated guide |
+
+## How the code is organised
+
+Everything is under `src/main/java/com/example/scenory`:
+
+| Folder | What is in it |
+| --- | --- |
+| `controller` | The start screen and the editor, and moving between them |
+| `drawing` | The page being drawn on, and turning frames into pictures |
+| `commands` | Undo and redo |
+| `model` | Project, scene and frame |
+| `persistence` | `.scenory` files and the list of recent projects |
+| `playback` | Playing the animation |
+| `export` | MP4, GIF and PNG, including a small H.264 encoder |
+| `view` | The canvas, export page, pop-ups, guide and panels |
+
+A `.scenory` file is a zip with a `project.json` and one PNG for each frame.
+
+Run the tests with `.\mvnw.cmd test`.
+
+## Not there yet
+
+- Fill tool
+- Selecting and moving part of a drawing
+- An installer

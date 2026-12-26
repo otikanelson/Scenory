@@ -188,10 +188,8 @@ public class ToolsPanelTemplate extends VBox {
                 .getResource("/com/example/scenory/styles.css")
                 .toExternalForm();
             this.getStylesheets().add(cssFile);
-            System.out.println("✅ [ToolsPanelTemplate] CSS loaded successfully");
         } catch (Exception e) {
-            System.out.println("⚠️ [ToolsPanelTemplate] CSS loading failed: " + e.getMessage());
-            System.out.println("   Continuing with default styling");
+            System.err.println("[ToolsPanelTemplate] CSS loading failed: " + e.getMessage());
         }
     }
     
@@ -338,6 +336,10 @@ public class ToolsPanelTemplate extends VBox {
         // Create button with icon and optional label
         Button button = new Button();
         button.setGraphic(icon);
+        if (label != null && !label.isEmpty()) {
+            button.setTooltip(new javafx.scene.control.Tooltip(label));
+            button.setAccessibleText(label);
+        }
         
         // Add label if showLabels is enabled in config
         if (config.isShowLabels() && label != null && !label.isEmpty()) {
@@ -362,7 +364,7 @@ public class ToolsPanelTemplate extends VBox {
                 try {
                     onSelect.accept(id);
                 } catch (Exception e) {
-                    System.err.println("❌ [ToolsPanelTemplate] Callback error for tool '" + id + "': " + e.getMessage());
+                    System.err.println("[ToolsPanelTemplate] Callback error for tool '" + id + "': " + e.getMessage());
                     e.printStackTrace();
                 }
             }
@@ -536,7 +538,7 @@ public class ToolsPanelTemplate extends VBox {
         
         // Validate that the tool exists
         if (!toolItems.containsKey(toolId)) {
-            System.err.println("⚠️ [ToolsPanelTemplate] Cannot select non-existent tool: " + toolId);
+            System.err.println("[ToolsPanelTemplate] Cannot select non-existent tool: " + toolId);
             return;
         }
         
@@ -564,7 +566,7 @@ public class ToolsPanelTemplate extends VBox {
         try {
             onToolSelected(previousId, toolId);
         } catch (Exception e) {
-            System.err.println("❌ [ToolsPanelTemplate] Error in onToolSelected hook: " + e.getMessage());
+            System.err.println("[ToolsPanelTemplate] Error in onToolSelected hook: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -637,7 +639,7 @@ public class ToolsPanelTemplate extends VBox {
         try {
             onToolSelected(previousId, null);
         } catch (Exception e) {
-            System.err.println("❌ [ToolsPanelTemplate] Error in onToolSelected hook: " + e.getMessage());
+            System.err.println("[ToolsPanelTemplate] Error in onToolSelected hook: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -689,5 +691,15 @@ public class ToolsPanelTemplate extends VBox {
     protected void onToolSelected(String previousId, String newId) {
         // Default implementation does nothing
         // Subclasses can override to customize selection behavior
+    }
+
+    /**
+     * Replaces the tooltip of a tool, which is otherwise the same as its label.
+     *
+     * @param id      the tool
+     * @param tooltip the text to show
+     */
+    public void setToolTooltip(String id, String tooltip) {
+        toolButtons.get(id).setTooltip(new javafx.scene.control.Tooltip(tooltip));
     }
 }

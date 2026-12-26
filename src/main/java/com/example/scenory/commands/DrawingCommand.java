@@ -1,37 +1,19 @@
 package com.example.scenory.commands;
 
-/**
- * Command Pattern Interface for Undo/Redo System
- * All drawing operations implement this interface
- */
+/** Something the user did that can be undone and redone. */
 public interface DrawingCommand {
-    /**
-     * Execute the command (perform the drawing action)
-     */
+
+    /** Do it, or do it again after an undo. */
     void execute();
 
-    /**
-     * Undo the command (reverse the drawing action)
-     */
+    /** Put everything back as it was. */
     void undo();
 
-    /**
-     * Get description of the command for UI display
-     */
+    /** A short name for the Edit menu, such as "Pencil". */
     String getDescription();
 
-    /**
-     * Check if this command can be merged with another command
-     * (useful for continuous drawing strokes)
-     */
-    default boolean canMergeWith(DrawingCommand other) {
-        return false;
-    }
-
-    /**
-     * Merge this command with another command
-     */
-    default void mergeWith(DrawingCommand other) {
-        // Default implementation does nothing
+    /** Roughly how much memory remembering this takes, so the history can be kept small. */
+    default long getSizeInBytes() {
+        return 0;
     }
 }

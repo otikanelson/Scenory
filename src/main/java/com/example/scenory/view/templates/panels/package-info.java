@@ -9,7 +9,6 @@
  * <h2>Panel Templates:</h2>
  * <ul>
  *   <li>{@code ToolsPanelTemplate} - Vertical panel for tool buttons with selection management</li>
- *   <li>{@code ScenePanelTemplate} - Panel for frame thumbnails and layer information</li>
  *   <li>{@code TimelinePanelTemplate} - Horizontal timeline for frame navigation</li>
  *   <li>{@code StatusPanelTemplate} - Status bar for zoom, FPS, and frame count display</li>
  * </ul>

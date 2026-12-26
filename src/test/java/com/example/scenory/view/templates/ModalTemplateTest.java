@@ -57,6 +57,8 @@ class ModalTemplateTest {
      */
     @BeforeAll
     static void initJavaFX() throws Exception {
+        // Without this JavaFX shuts down when the first test closes its window, and every later test times out.
+        Platform.setImplicitExit(false);
         CountDownLatch latch = new CountDownLatch(1);
         Platform.startup(() -> {
             latch.countDown();

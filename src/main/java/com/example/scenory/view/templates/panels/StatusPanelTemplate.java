@@ -173,10 +173,8 @@ public class StatusPanelTemplate extends HBox {
                 .getResource("/com/example/scenory/styles.css")
                 .toExternalForm();
             this.getStylesheets().add(cssFile);
-            System.out.println("✅ [StatusPanelTemplate] CSS loaded successfully");
         } catch (Exception e) {
-            System.out.println("⚠️ [StatusPanelTemplate] CSS loading failed: " + e.getMessage());
-            System.out.println("   Continuing with default styling");
+            System.err.println("[StatusPanelTemplate] CSS loading failed: " + e.getMessage());
         }
     }
     

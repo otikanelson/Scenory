@@ -1,330 +1,157 @@
-/* =====================================================================
-   PANEL COMPONENTS - Clean, Organized Sidebar Styling
-   ===================================================================== */
-
-/* ===== LEFT SIDEBAR - Enhanced Dual Panel Group ===== */
-
-.enhanced-dual-panel-group {
-    -fx-background-color: #FF0000 !important; /* TEMPORARY DEBUG - BRIGHT RED */
-    -fx-border-color: rgba(255, 255, 255, 0.08);
+/* ===== TOOLS (LEFT) ===== */
+.tools-sidebar {
+    -fx-background-color: -sc-panel;
+    -fx-border-color: -sc-line;
     -fx-border-width: 0 1 0 0;
+    -fx-min-width: 84;
+    -fx-max-width: 84;
 }
 
-/* Icon container - vertical bar with tab icons */
-.dual-panel-icon-container {
-    -fx-background-color: #141414 !important;
-    -fx-padding: 10 6;
-    -fx-spacing: 8;
-    -fx-border-color: rgba(255, 255, 255, 0.05);
-    -fx-border-width: 0 1 0 0;
-}
-
-/* Tab buttons (icons) */
-.dual-panel-tab {
-    -fx-background-color: #2a2a2a;
-    -fx-text-fill: rgba(255, 255, 255, 0.7);
-    -fx-border-color: rgba(255, 255, 255, 0.1);
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-font-size: 16px;
-    -fx-cursor: hand;
+.tool-button {
+    -fx-min-width: 68;
+    -fx-max-width: 68;
+    -fx-min-height: 50;
+    -fx-max-height: 50;
     -fx-padding: 0;
-    -fx-pref-width: 38;
-    -fx-pref-height: 38;
-    -fx-min-width: 38;
-    -fx-min-height: 38;
-    -fx-max-width: 38;
-    -fx-max-height: 38;
-}
-
-.dual-panel-tab:hover {
-    -fx-background-color: #3a3a3a;
-    -fx-border-color: rgba(255, 107, 53, 0.5);
-    -fx-text-fill: #ffffff;
-}
-
-.dual-panel-tab-active {
-    -fx-background-color: #ff6b35 !important;
-    -fx-border-color: #ff8f00 !important;
-    -fx-text-fill: #ffffff !important;
-}
-
-/* Panel content area */
-.dual-panel-content {
-    -fx-background-color: #1a1a1a !important;
-    -fx-padding: 0;
-}
-
-/* Dual panel layout - when both panels are open */
-.dual-panel-layout {
-    -fx-background-color: #1a1a1a !important;
-}
-
-.horizontal-dual-panel {
-    -fx-background-color: #1a1a1a !important;
-}
-
-.dual-panel-left-section,
-.dual-panel-right-section {
-    -fx-background-color: #1a1a1a !important;
-}
-
-.dual-panel-vertical-separator {
-    -fx-background-color: rgba(255, 255, 255, 0.08);
-}
-
-.dual-panel-scroll {
+    -fx-content-display: top;
+    -fx-graphic-text-gap: 5;
+    -fx-font-size: 11px;
+    -fx-text-fill: -sc-text-quiet;
     -fx-background-color: transparent;
     -fx-border-color: transparent;
 }
 
-.dual-panel-scroll > .viewport {
-    -fx-background-color: transparent;
+.tool-button:hover {
+    -fx-background-color: -sc-raised-hover;
 }
 
-/* Compact headers for dual panel mode */
-.dual-panel-compact-header {
-    -fx-background-color: #242424;
-    -fx-border-color: rgba(255, 255, 255, 0.08);
-    -fx-border-width: 0 0 1 0;
-    -fx-padding: 8 12;
-    -fx-min-height: 36;
-    -fx-max-height: 36;
-}
-
-.dual-panel-compact-title {
-    -fx-text-fill: #ffffff;
-    -fx-font-weight: 600;
-    -fx-font-size: 12px;
-}
-
-.dual-panel-close-btn {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-    -fx-text-fill: rgba(255, 255, 255, 0.5);
-    -fx-font-size: 16px;
+.tool-button-selected,
+.tool-button-selected:hover {
+    -fx-background-color: -sc-accent;
+    -fx-text-fill: #1a0b04;
     -fx-font-weight: bold;
-    -fx-cursor: hand;
-    -fx-padding: 0;
 }
 
-.dual-panel-close-btn:hover {
-    -fx-text-fill: #ff6b35;
+.tool-icon-glyph {
+    -fx-fill: #d0d0d0;
 }
 
-/* Tool Selection Panel */
-.tool-selection-panel {
-    -fx-background-color: #1a1a1a !important;
-    -fx-padding: 16 12;
+.tool-icon-glyph-outline {
+    -fx-fill: transparent;
+    -fx-stroke: #d0d0d0;
+    -fx-stroke-width: 1.6;
 }
 
-/* File Structure Content */
-.file-structure-content {
-    -fx-background-color: #1a1a1a !important;
-    -fx-padding: 16 12;
+.tool-button-selected .tool-icon-glyph {
+    -fx-fill: #1a0b04;
 }
 
-.section-header {
-    -fx-text-fill: #ff6b35;
-    -fx-font-weight: 600;
-    -fx-font-size: 11px;
-    -fx-padding: 0 0 8 0;
-    -fx-letter-spacing: 0.5px;
-    -fx-text-transform: uppercase;
+.tool-button-selected .tool-icon-glyph-outline {
+    -fx-stroke: #1a0b04;
 }
 
-/* ===== RIGHT SIDEBAR - Scene Constructor ===== */
-
-.enhanced-scene-constructor {
-    -fx-background-color: #1a1a1a !important;
-    -fx-border-color: rgba(255, 255, 255, 0.08);
-    -fx-border-width: 0 0 0 1;
+/* ===== PLAYING AND FRAMES (BOTTOM) ===== */
+.timeline-container {
+    -fx-background-color: -sc-panel;
+    -fx-border-color: -sc-line;
+    -fx-border-width: 1 0 0 0;
 }
 
-.enhanced-scene-constructor-header {
-    -fx-background-color: #242424 !important;
-    -fx-border-color: rgba(255, 255, 255, 0.08);
-    -fx-border-width: 0 0 1 0;
-    -fx-padding: 12;
+.timeline-controls {
+    -fx-padding: 10 14 10 12;
+    -fx-border-color: -sc-line;
+    -fx-border-width: 0 1 0 0;
 }
 
-.scene-constructor-title {
-    -fx-text-fill: #ffffff;
-    -fx-font-family: 'Inter', sans-serif;
-    -fx-font-weight: 600;
-    -fx-font-size: 13px;
-}
-
-.scene-constructor-content {
-    -fx-background-color: #1a1a1a !important;
-    -fx-padding: 12;
-}
-
-.scene-constructor-toggle-button {
-    -fx-background-color: #2a2a2a;
-    -fx-border-color: rgba(255, 255, 255, 0.1);
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
-    -fx-text-fill: rgba(255, 255, 255, 0.8);
-    -fx-font-size: 13px;
-    -fx-font-weight: 600;
-    -fx-padding: 8 12;
-    -fx-cursor: hand;
-}
-
-.scene-constructor-toggle-button:hover {
-    -fx-background-color: #ff6b35;
-    -fx-border-color: #ff8f00;
-    -fx-text-fill: #ffffff;
-}
-
-/* Modern collapsed panel */
-.modern-collapsed-panel {
-    -fx-background-color: #1a1a1a;
-    -fx-border-color: rgba(255, 255, 255, 0.08);
-    -fx-border-width: 0 0 0 1;
-}
-
-.modern-expand-button {
-    -fx-background-color: #2a2a2a;
-    -fx-text-fill: rgba(255, 255, 255, 0.8);
-    -fx-border-color: rgba(255, 255, 255, 0.1);
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-cursor: hand;
-    -fx-padding: 8;
-}
-
-.modern-expand-button:hover {
-    -fx-background-color: #ff6b35;
-    -fx-border-color: #ff8f00;
-    -fx-text-fill: #ffffff;
-}
-
-/* Navigation buttons in scene constructor */
-.modern-nav-button {
-    -fx-background-color: #2a2a2a;
-    -fx-text-fill: rgba(255, 255, 255, 0.8);
-    -fx-border-color: rgba(255, 255, 255, 0.1);
-    -fx-border-radius: 6;
-    -fx-background-radius: 6;
-    -fx-cursor: hand;
-    -fx-padding: 6 12;
-    -fx-font-size: 11px;
-}
-
-.modern-nav-button:hover {
-    -fx-background-color: #3a3a3a;
-    -fx-border-color: rgba(255, 107, 53, 0.6);
-    -fx-text-fill: #ffffff;
-}
-
-.modern-nav-button:disabled {
-    -fx-opacity: 0.3;
-    -fx-cursor: default;
-}
-
-/* ===== SHARED COMPONENTS ===== */
-
-/* Thumbnail container */
-.thumbnail-container {
-    -fx-background-color: transparent;
-}
-
-.modern-thumbnail-container {
-    -fx-background-color: transparent;
-}
-
-/* Tree view styling */
-.tree-view {
-    -fx-background-color: #1a1a1a;
+.playback-button {
+    -fx-min-width: 76;
+    -fx-graphic-text-gap: 8;
+    -fx-background-color: #ededed;
     -fx-border-color: transparent;
+    -fx-text-fill: #121212;
+    -fx-font-weight: bold;
 }
 
-.tree-view .tree-cell {
-    -fx-background-color: transparent;
-    -fx-text-fill: rgba(255, 255, 255, 0.8);
-    -fx-padding: 6 8;
-    -fx-font-size: 12px;
+.playback-button:hover {
+    -fx-background-color: #ffffff;
 }
 
-.tree-view .tree-cell:hover {
-    -fx-background-color: rgba(255, 255, 255, 0.05);
+.playback-icon {
+    -fx-fill: #121212;
 }
 
-.tree-view .tree-cell:selected {
-    -fx-background-color: rgba(255, 107, 53, 0.3);
-    -fx-text-fill: #ffffff;
+.timeline-frames {
+    -fx-padding: 8 12 10 4;
+    -fx-spacing: 6;
 }
 
-.tree-view:focused .tree-cell:selected {
-    -fx-background-color: rgba(255, 107, 53, 0.5);
+.frame-marker {
+    -fx-padding: 5 5 3 5;
+    -fx-background-color: -sc-raised;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
+    -fx-cursor: hand;
 }
 
-/* Scroll bars for panels */
-.enhanced-dual-panel-group .scroll-bar:vertical,
-.enhanced-scene-constructor .scroll-bar:vertical {
-    -fx-background-color: transparent;
-    -fx-pref-width: 8px;
+.frame-marker:hover {
+    -fx-background-color: -sc-raised-hover;
 }
 
-.enhanced-dual-panel-group .scroll-bar:vertical .thumb,
-.enhanced-scene-constructor .scroll-bar:vertical .thumb {
-    -fx-background-color: rgba(255, 255, 255, 0.15);
-    -fx-background-radius: 4px;
+.frame-marker-selected {
+    -fx-border-color: -sc-accent;
 }
 
-.enhanced-dual-panel-group .scroll-bar:vertical .thumb:hover,
-.enhanced-scene-constructor .scroll-bar:vertical .thumb:hover {
-    -fx-background-color: rgba(255, 255, 255, 0.25);
+.frame-marker-drop {
+    -fx-border-color: #3b82f6;
 }
 
-.enhanced-dual-panel-group .scroll-bar .increment-button,
-.enhanced-dual-panel-group .scroll-bar .decrement-button,
-.enhanced-scene-constructor .scroll-bar .increment-button,
-.enhanced-scene-constructor .scroll-bar .decrement-button {
-    -fx-background-color: transparent;
-    -fx-pref-height: 0;
-}
-
-/* Container backgrounds */
-.tools-container,
-.tool-options-container,
-.resizable-tree-view {
-    -fx-background-color: #1a1a1a;
-}
-
-/* Scene constructor additional styles */
-.modern-scene-title {
-    -fx-font-size: 13px;
-    -fx-font-weight: 600;
-    -fx-text-fill: #ffffff;
-}
-
-.modern-scene-info-panel {
-    -fx-background-color: #1e1e1e;
-    -fx-border-color: rgba(255, 255, 255, 0.05);
-    -fx-border-width: 0 0 1 0;
-}
-
-.modern-scene-label {
+.frame-number-label {
     -fx-font-size: 11px;
-    -fx-text-fill: #999999;
-    -fx-font-weight: 500;
+    -fx-text-fill: -sc-text-quiet;
 }
 
-.modern-panel-label {
-    -fx-font-size: 13px;
+.frame-marker-selected .frame-number-label {
     -fx-text-fill: #ffffff;
-    -fx-font-weight: 600;
+    -fx-font-weight: bold;
 }
 
-.modern-panel-navigation {
-    -fx-background-color: #191919;
+/* ===== STATUS BAR ===== */
+.status-bar {
+    -fx-background-color: -sc-panel;
+    -fx-border-color: -sc-line;
+    -fx-border-width: 1 0 0 0;
+    -fx-min-height: 28;
+    -fx-padding: 0 12;
 }
 
-.modern-panel-count {
+.status-panel {
+    -fx-spacing: 6;
+}
+
+.status-item-title,
+.status-label {
     -fx-font-size: 11px;
-    -fx-text-fill: #cccccc;
-    -fx-font-weight: 500;
+    -fx-text-fill: -sc-text-quiet;
+}
+
+.status-item-value {
+    -fx-font-size: 11px;
+    -fx-min-width: 40;
+}
+
+.zoom-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 2 8;
+    -fx-font-size: 11px;
+}
+
+.zoom-button:hover {
+    -fx-background-color: -sc-raised-hover;
+}
+
+.zoom-value {
+    -fx-min-width: 48;
 }

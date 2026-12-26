@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Scenory — Storyboard Studio</title>
+  <title>Scenory: simple animation for short-form creators</title>
+  <meta name="description" content="A free desktop app for hand-drawn, frame-by-frame animation, with MP4 and GIF export.">
+  <link rel="icon" type="image/svg+xml" href="scenory-icon.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,13 +16,13 @@
       <header class="navbar-header" id="navbar">
         <nav class="navbar">
           <a href="#" class="nav-brand">
-            <span class="brand-icon">🎬</span>
+            <img src="scenory-icon.svg" alt="" class="brand-icon">
             <span class="brand-title">Scenory</span>
           </a>
           <div class="nav-actions">
-            <a href="https://github.com/otikanelson?tab=repositories" target="_blank" rel="noopener" class="nav-link">GitHub</a>
+            <a href="https://github.com/otikanelson/Scenory" target="_blank" rel="noopener" class="nav-link">GitHub</a>
             <a href="https://thebestportfolio.vercel.app/" target="_blank" rel="noopener" class="nav-link">Portfolio</a>
-            <a href="#download" class="btn-primary-sm">Download Prototype</a>
+            <a href="#get" class="btn-primary-sm">Get Scenory</a>
           </div>
         </nav>
       </header>
@@ -29,19 +31,19 @@
         <div class="hero-container">
           <div class="hero-content">
             <h1 class="hero-title write-animation">
-              <span>Streamlined Storyboarding for</span>
-              <span class="highlight-orange">Indie Creators</span>
+              <span>Simple Animation for</span>
+              <span class="highlight-orange">Short-Form Creators</span>
             </h1>
             <p class="hero-subtitle">
-              A fast, distraction-free desktop environment built for visual storytellers, animators, and filmmakers.
+              Draw frame by frame, watch it move, and export a video for TikTok or YouTube.
             </p>
             <div class="hero-cta-group">
-              <a href="#download" class="btn-primary-lg">
-                <span>Download Desktop App</span>
-                <small>Free Prototype · Windows</small>
+              <a href="#get" class="btn-primary-lg">
+                <span>Get Scenory</span>
+                <small>Free and open source</small>
               </a>
-              <a href="https://github.com/otikanelson?tab=repositories" target="_blank" rel="noopener" class="btn-secondary-lg">
-                View Source & Feedback
+              <a href="#features" class="btn-secondary-lg">
+                See what it does
               </a>
             </div>
           </div>
@@ -49,24 +51,17 @@
       </section>
     </div>
 
-    <!-- ================= APP DEMO VIDEO SECTION ================= -->
+    <!-- ================= THE APP ================= -->
     <section class="demo-video-section">
       <div class="demo-container">
         <div class="media-frame-wrapper">
           <div class="media-frame">
             <div class="frame-bar">
               <div class="frame-dots"><span></span><span></span><span></span></div>
-              <span class="frame-title">Scenory — Project Workspace Mockup</span>
+              <span class="frame-title">Scenory: the editor</span>
             </div>
-            <div class="media-placeholder">
-              <video id="mockupVideo" muted playsinline preload="auto" controls>
-                <source src="demo.mp4" type="video/mp4">
-              </video>
-              <div class="placeholder-fallback" id="videoFallback">
-                <span class="placeholder-icon">▶</span>
-                <p><strong>App Demonstration Video</strong></p>
-                <small>Watch the full app demonstration</small>
-              </div>
+            <div class="shot-container">
+              <img src="shot1.png" alt="The Scenory editor with a bouncing ball animation" class="feature-shot-img">
             </div>
           </div>
         </div>
@@ -74,54 +69,50 @@
     </section>
 
     <!-- ================= BENTO GRID FEATURE SUITE ================= -->
-    <section class="use-cases-section">
+    <section class="use-cases-section" id="features">
       <div class="use-cases-container">
         
-        <!-- Top Left: Video (Animators) -->
         <div class="bento-card">
           <div class="bento-media">
-            <span class="card-badge">Animation</span>
-            <video autoplay loop muted playsinline src="animators.mp4"></video>
+            <span class="card-badge">Draw</span>
+            <img src="card-draw.png" alt="The tools next to the drawing">
           </div>
           <div class="bento-info">
-            <h3>Built for Animators</h3>
-            <p>Keyframe key beats directly into timeline sequences. Preview movement speed, export frame passes, and synchronize pencil test timing seamlessly.</p>
+            <h3>Only the tools you need</h3>
+            <p>Pencil, eraser, line, rectangle and circle, in any size, colour and opacity.</p>
           </div>
         </div>
 
-        <!-- Top Right: Video (Short Films) -->
         <div class="bento-card">
           <div class="bento-media">
-            <span class="card-badge">Film</span>
-            <video autoplay loop muted playsinline src="shortfilms.mp4"></video>
+            <span class="card-badge">Guide</span>
+            <img src="card-previous-frame.png" alt="The previous frame showing through in blue">
           </div>
           <div class="bento-info">
-            <h3>Tailored for Short Films</h3>
-            <p>Plan camera angles, focal lengths, and scene flow before hitting set. Block out actor movement and communicate visual concepts instantly.</p>
+            <h3>See the frame before</h3>
+            <p>A faint blue copy of the previous frame shows you how far to move things.</p>
           </div>
         </div>
 
-        <!-- Bottom Left: Image (Storyboarding) -->
         <div class="bento-card">
           <div class="bento-media">
-            <span class="card-badge">Core Tool</span>
-            <img src="storyboard.png" alt="Storyboarding Tools">
+            <span class="card-badge">Play</span>
+            <img src="card-play.png" alt="An animation playing above the timeline">
           </div>
           <div class="bento-info">
-            <h3>Fluid Storyboarding</h3>
-            <p>Arrange sequence thumbnails infinitely. Reorder beats with quick drag-and-drop actions while keeping annotations and script notes connected.</p>
+            <h3>Watch it move</h3>
+            <p>Press Space to play. Choose the speed, loop it, and fix what looks off.</p>
           </div>
         </div>
 
-        <!-- Bottom Right: Video (Comics) -->
         <div class="bento-card">
           <div class="bento-media">
-            <span class="card-badge">Publishing</span>
-            <video autoplay loop muted playsinline src="comics.mp4"></video>
+            <span class="card-badge">Share</span>
+            <img src="shot3.png" alt="The export page">
           </div>
           <div class="bento-info">
-            <h3>Paneling for Comics</h3>
-            <p>Draft page layouts, gutters, and speech bubble guides directly on screen. Export multi-page spreads with high-resolution vector lines.</p>
+            <h3>Export a real video</h3>
+            <p>Save an MP4 for TikTok, YouTube or WhatsApp, a GIF, or a folder of pictures.</p>
           </div>
         </div>
 
@@ -136,8 +127,8 @@
           <!-- Item 1: Text -->
           <div class="revealed-deck-item text-item" id="item1">
             <span class="feature-badge badge-orange">Feature 01</span>
-            <h2 class="feature-title">Infinite Canvas with Instant Pacing</h2>
-            <p class="feature-subtitle">Organize shots dynamically, tweak timing parameters on the fly, and visualize script beats uninterrupted.</p>
+            <h2 class="feature-title">Frame by Frame</h2>
+            <p class="feature-subtitle">Every frame keeps its own drawing. Add, duplicate, delete and drag them into a new order, and undo any of it.</p>
           </div>
 
           <!-- Item 2: Media -->
@@ -145,10 +136,10 @@
             <div class="media-frame">
               <div class="frame-bar">
                 <div class="frame-dots"><span></span><span></span><span></span></div>
-                <span class="frame-title">Infinite Canvas Preview</span>
+                <span class="frame-title">Drawing over the previous frame</span>
               </div>
               <div class="shot-container">
-                <img src="shot1.png" alt="Infinite Canvas Screenshot" class="feature-shot-img">
+                <img src="shot1.png" alt="Drawing frame 9 over a faint copy of frame 8" class="feature-shot-img">
               </div>
             </div>
           </div>
@@ -156,8 +147,8 @@
           <!-- Item 3: Text -->
           <div class="revealed-deck-item text-item" id="item3">
             <span class="feature-badge badge-blue">Feature 02</span>
-            <h2 class="feature-title">Non-Destructive Layered Drawing</h2>
-            <p class="feature-subtitle">Sketch foreground details, actor passes, and environmental backgrounds separately with fluid pen controls.</p>
+            <h2 class="feature-title">Instant Playback</h2>
+            <p class="feature-subtitle">See your animation at its real speed at any moment, without waiting for it to render.</p>
           </div>
 
           <!-- Item 4: Media -->
@@ -165,10 +156,10 @@
             <div class="media-frame">
               <div class="frame-bar">
                 <div class="frame-dots"><span></span><span></span><span></span></div>
-                <span class="frame-title">Layered Drawing Tools Preview</span>
+                <span class="frame-title">Playing an animation</span>
               </div>
               <div class="shot-container">
-                <img src="shot2.png" alt="Layered Drawing Screenshot" class="feature-shot-img">
+                <img src="shot2.png" alt="An animation playing in Scenory" class="feature-shot-img">
               </div>
             </div>
           </div>
@@ -176,8 +167,8 @@
           <!-- Item 5: Text -->
           <div class="revealed-deck-item text-item" id="item5">
             <span class="feature-badge badge-orange">Feature 03</span>
-            <h2 class="feature-title">One-Click Animatic Export</h2>
-            <p class="feature-subtitle">Convert board sequences into video previews complete with custom camera pans, zooms, and audio cues instantly.</p>
+            <h2 class="feature-title">Ready to Share</h2>
+            <p class="feature-subtitle">Pick TikTok, YouTube or WhatsApp and Scenory chooses the shape and size. Watch it once more, then save an MP4 without installing anything else.</p>
           </div>
 
           <!-- Item 6: Media -->
@@ -185,10 +176,10 @@
             <div class="media-frame">
               <div class="frame-bar">
                 <div class="frame-dots"><span></span><span></span><span></span></div>
-                <span class="frame-title">Animatic Export Preview</span>
+                <span class="frame-title">Exporting a video</span>
               </div>
               <div class="shot-container">
-                <img src="shot3.png" alt="Animatic Export Screenshot" class="feature-shot-img">
+                <img src="shot3.png" alt="The export page" class="feature-shot-img">
               </div>
             </div>
           </div>
@@ -197,38 +188,18 @@
       </div>
     </section>
 
-    <!-- ================= TESTIMONIAL SECTION ================= -->
-    <section class="testimonial-section">
-      <div class="testimonial-container">
-        <blockquote class="testimonial-quote">
-          <p class="testimonial-text">
-            "Scenory completely changed my storyboarding workflow. I can finally visualize my animation sequences 
-            <span class="highlight-text">without jumping</span> between ten different apps. The infinite canvas and layering system 
-            feel natural, like sketching on paper but with all the digital benefits."
-          </p>
-        </blockquote>
-        <div class="testimonial-author">
-          <img src="profile.png" alt="ini_animates" class="author-avatar">
-          <div class="author-info">
-            <p class="author-name">ini_animates</p>
-            <p class="author-title">Independent Animator & Content Creator</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- ================= CTA SECTION ================= -->
-    <section class="cta-section">
+    <section class="cta-section" id="get">
       <div class="cta-container">
         <span class="cta-badge">Ready to Start?</span>
-        <h2 class="cta-title">Download Scenory and bring your stories to life</h2>
-        <p class="cta-subtitle">Free desktop prototype available now. No signup required, just download and start creating.</p>
+        <h2 class="cta-title">Make your first animation today</h2>
+        <p class="cta-subtitle">Scenory is free and needs no account. For now it runs from its source code: install Java 21, then start it with one command.</p>
         <div class="cta-buttons">
-          <a href="#download" class="btn-cta-primary">
-            <span>Download for Windows</span>
-            <small>Free • 45MB • Version 0.8.2</small>
+          <a href="https://github.com/otikanelson/Scenory#run-it" target="_blank" rel="noopener" class="btn-cta-primary">
+            <span>How to run it</span>
+            <small>Free, on GitHub</small>
           </a>
-          <a href="https://github.com/otikanelson?tab=repositories" target="_blank" rel="noopener" class="btn-cta-secondary">View on GitHub</a>
+          <a href="https://github.com/otikanelson/Scenory" target="_blank" rel="noopener" class="btn-cta-secondary">View the source</a>
         </div>
       </div>
     </section>
@@ -237,14 +208,14 @@
     <footer class="site-footer">
       <div class="footer-container">
         <div class="footer-brand">
-          <a href="#" class="brand"><span class="brand-icon">🎬</span> Scenory</a>
-          <p>An independent desktop tool built for visual storytellers.</p>
+          <a href="#" class="brand"><img src="scenory-icon.svg" alt="" class="brand-icon"> Scenory</a>
+          <p>A simple desktop studio for hand-drawn animation.</p>
         </div>
         <div class="footer-links">
           <div class="link-group">
             <h4>Project</h4>
-            <a href="#download">Download App</a>
-            <a href="https://github.com/otikanelson?tab=repositories" target="_blank" rel="noopener">GitHub Repository</a>
+            <a href="#get">Get Scenory</a>
+            <a href="https://github.com/otikanelson/Scenory" target="_blank" rel="noopener">GitHub Repository</a>
           </div>
           <div class="link-group">
             <h4>Developer</h4>

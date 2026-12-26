@@ -24,7 +24,6 @@ import java.util.List;
  * </ul>
  * 
  * @see ToolsPanelConfig
- * @see ScenePanelConfig
  * @see TimelinePanelConfig
  * @see StatusPanelConfig
  */
