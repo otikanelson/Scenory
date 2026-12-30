@@ -27,9 +27,15 @@ A simple desktop studio for hand-drawn, frame-by-frame animation, made for short
 
 ![The animated guide](docs/screenshots/guide.png)
 
-## Run it
+## Download
 
-You need [Java 21](https://adoptium.net/temurin/releases/?version=21) or newer. Maven is included.
+**[Download Scenory for Windows](https://github.com/otikanelson/Scenory/releases/latest/download/Scenory-Setup.exe)** (64-bit Windows 10 or 11). Java is included.
+
+Windows may say "Windows protected your PC", because the installer isn't signed yet. Choose **More info**, then **Run anyway**.
+
+## Run it from the source
+
+This also works on macOS and Linux. You need [Java 21](https://adoptium.net/temurin/releases/?version=21) or newer. Maven is included.
 
 Windows:
 
@@ -81,8 +87,17 @@ A `.scenory` file is a zip with a `project.json` and one PNG for each frame.
 
 Run the tests with `.\mvnw.cmd test`.
 
+## Publishing a new version
+
+Push a version number. GitHub then builds the Windows installer, checks that it opens, and publishes it. The download links always give the newest version.
+
+```
+git tag v1.0.1
+git push origin v1.0.1
+```
+
 ## Not there yet
 
 - Fill tool
 - Selecting and moving part of a drawing
-- An installer
+- A signed installer, and versions for macOS and Linux

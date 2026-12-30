@@ -1,0 +1,99 @@
+# Builds the Windows installer and publishes it as a GitHub release.
+#
+# It runs when a version number is pushed:
+#
+#     git tag v1.0.1
+#     git push origin v1.0.1
+#
+# The website's download button always points at the newest release.
+name: Windows installer
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # to publish the release
+
+env:
+  # Windows recognises Scenory by this, and replaces the old version when a new one is installed. Never change it.
+  UPGRADE_ID: 13041dd5-f9d3-467d-99ac-b8acd3f7bc43
+
+jobs:
+  installer:
+    runs-on: windows-2025 # has WiX 3, which jpackage in Java 21 needs
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Read the version from the tag
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ ! "$VERSION" =~ ^[1-9][0-9]*\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Name the tag like v1.0.0, not $GITHUB_REF_NAME"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Compile
+        shell: cmd
+        run: call mvnw.cmd -B -ntp -DskipTests package org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/modules
+
+      - name: Make the app, with its own copy of Java inside
+        shell: bash
+        run: |
+          cp target/Scenory-*.jar target/modules/
+          rm -f target/modules/javafx-*[0-9].jar # empty placeholders, the real ones end in -win.jar
+          jpackage --type app-image --dest target/app \
+            --name Scenory --app-version "$VERSION" --vendor "Otika Nelson" \
+            --description "Scenory" \
+            --icon docs/logo/scenory.ico \
+            --module-path target/modules \
+            --module com.example.scenory/com.example.scenory.ScenoryApplication
+
+      - name: Check that it opens
+        shell: pwsh
+        run: |
+          $app = Start-Process target\app\Scenory\Scenory.exe -PassThru -RedirectStandardError target\errors.txt
+          $window = $null
+          foreach ($second in 1..60) {
+            Start-Sleep 1
+            $window = Get-Process Scenory -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq 'Scenory'
+            if ($window -or $app.HasExited) { break }
+          }
+          Get-Process Scenory -ErrorAction SilentlyContinue | Stop-Process -Force
+          Get-Content target\errors.txt -ErrorAction SilentlyContinue
+          if (-not $window) { throw 'Scenory did not open, so nothing was published. The reason should be above.' }
+
+      - name: Make the installer
+        shell: bash
+        run: |
+          jpackage --type exe --dest target/installer \
+            --app-image target/app/Scenory \
+            --name Scenory --app-version "$VERSION" --vendor "Otika Nelson" \
+            --description "Frame by frame animation" \
+            --about-url https://github.com/otikanelson/Scenory \
+            --win-per-user-install --win-menu --win-shortcut \
+            --win-upgrade-uuid "$UPGRADE_ID"
+          mv target/installer/*.exe target/Scenory-Setup.exe
+
+      - name: Publish it
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > target/notes.md <<'NOTES'
+          Download **Scenory-Setup.exe** below and open it. It needs 64-bit Windows 10 or 11, and nothing else.
+
+          Windows may say "Windows protected your PC", because the installer isn't signed yet. Choose **More info**, then **Run anyway**.
+          NOTES
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 \
+            || gh release create "$GITHUB_REF_NAME" --verify-tag --title "Scenory $VERSION" --notes-file target/notes.md
+          gh release upload "$GITHUB_REF_NAME" target/Scenory-Setup.exe --clobber
